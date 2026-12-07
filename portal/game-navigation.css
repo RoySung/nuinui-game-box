@@ -1,0 +1,105 @@
+:root {
+  --game-box-home-width: max(44px, 2.75rem);
+  --game-box-nav-edge: max(.75rem, env(safe-area-inset-left, 0px));
+  --game-box-nav-reserve: calc(var(--game-box-nav-edge) + var(--game-box-home-width) + .5rem);
+}
+
+.game-box-home {
+  --home-surface: #fbf5e6bd;
+  --home-surface-active: #fbf5e6;
+  --home-line: #66574667;
+  --home-ink: #514333;
+  --home-radius: 50%;
+  position: fixed;
+  z-index: 100;
+  top: max(.75rem, env(safe-area-inset-top, 0px));
+  left: var(--game-box-nav-edge);
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  width: var(--game-box-home-width);
+  aspect-ratio: 1;
+  color: var(--home-ink);
+}
+
+body[data-game-box="football-save-game"] .game-box-home {
+  --home-surface: #fffdf9be;
+  --home-surface-active: var(--color-surface, #fffdf9);
+  --home-line: #4e342e66;
+  --home-ink: var(--color-text, #4e342e);
+}
+
+body[data-game-box="nuinui-run"] .game-box-home {
+  --home-surface: #f6eddabc;
+  --home-surface-active: #f6edda;
+  --home-line: #624c3975;
+  --home-ink: #49382d;
+  --home-radius: 11px 10px 12px 10px;
+}
+
+body[data-game-box="nuinui-run-3d"] .game-box-home {
+  position: absolute;
+  --home-surface: #fff5e1b8;
+  --home-surface-active: #fff5e1;
+  --home-line: #fff9edbb;
+  --home-ink: #69391f;
+}
+
+.game-box-home::before, .game-box-home::after {
+  content: "";
+  grid-area: 1 / 1;
+}
+
+.game-box-home::before {
+  box-sizing: border-box;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--home-line);
+  border-radius: var(--home-radius);
+  background: var(--home-surface);
+  box-shadow: 0 1px 4px #2a241c18;
+  transition: background-color .12s ease-out;
+}
+
+.game-box-home::after {
+  width: 16px;
+  height: 16px;
+  background: currentColor;
+  clip-path: polygon(50% 0, 100% 42%, 87% 42%, 87% 100%, 61% 100%, 61% 70%, 39% 70%, 39% 100%, 13% 100%, 13% 42%, 0 42%);
+}
+
+.game-box-home:is(:hover, :focus-visible)::before { background: var(--home-surface-active); }
+.game-box-home:active::before, .game-box-home:active::after { transform: translateY(1px); }
+.game-box-home:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
+@media (max-width: 650px) {
+  body[data-game-box="football-save-game"] .anim-slide-down:has(> .hud-pill) {
+    padding-top: calc(max(.75rem, env(safe-area-inset-top, 0px)) + 3rem);
+    animation-name: game-box-hud-fade;
+  }
+}
+
+@keyframes game-box-hud-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+body[data-game-box="nuinui-run-3d"] .hud {
+  left: var(--game-box-nav-reserve);
+}
+
+@media (max-width: 420px) {
+  body[data-game-box="nuinui-run-3d"] .utility {
+    position: absolute;
+    top: 3.15rem;
+    right: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .game-box-home::before { transition: none; }
+  .game-box-home:active::before, .game-box-home:active::after { transform: none; }
+}

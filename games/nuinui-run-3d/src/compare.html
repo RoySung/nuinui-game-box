@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#e8f0ea">
+<title>跑姿對照｜NuiNui Run 3D</title>
+<link rel="stylesheet" href="./compare.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>貓咪跑姿對照</h1>
+    <p>同樣的背後視角與跑速，近看腳掌落地、身體起伏和尾巴擺動。</p>
+  </header>
+  <figure>
+    <figcaption><span>原版</span><span>新版</span></figcaption>
+    <video id="comparison" playsinline loop muted controls preload="metadata" poster="./kitten-stride-poster.jpg" width="840" height="480" aria-label="原版與新版跑姿的 3D 動畫對照">
+      <source src="./kitten-stride-comparison.mp4" type="video/mp4">
+      <a href="./kitten-stride-comparison.mp4">開啟跑姿對照影片</a>
+    </video>
+  </figure>
+  <div class="controls">
+    <div class="speeds" aria-label="播放速度">
+      <button type="button" data-speed="1" aria-pressed="true">原速</button>
+      <button type="button" data-speed=".5" aria-pressed="false">0.5 倍慢動作</button>
+    </div>
+    <a href="./">回遊戲試跑</a>
+  </div>
+</main>
+<script type="module">
+const video = document.querySelector('video');
+const buttons = Array.from(document.querySelectorAll('[data-speed]'));
+for (const button of buttons) button.addEventListener('click', () => {
+  video.defaultPlaybackRate = Number(button.dataset.speed);
+  video.playbackRate = video.defaultPlaybackRate;
+  for (const option of buttons) option.setAttribute('aria-pressed', String(option === button));
+  video.play().catch(() => {});
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#ede9de">
+    <meta name="description" content="NuiNui 的小遊戲合集，從足球守門到海島跑酷。">
+    <title>NuiNui Game Box</title>
+    <link rel="icon" href="./games/nuinui-run/kitten.webp" type="image/webp">
+    <link rel="stylesheet" href="./style.css">
+    <script type="module" src="./portal.js"></script>
+  </head>
+  <body>
+    <main class="showroom">
+      <header class="heading">
+        <h1>NuiNui <span>Game Box</span></h1>
+        <p>從守門到海島跑酷，選一張卡帶就開玩。</p>
+      </header>
+
+      <div class="workbench">
+        <section class="console" aria-label="NuiNui 掌機">
+          <div class="console-top" aria-hidden="true">
+            <div class="console-brand">
+              <img src="./games/nuinui-run/kitten.webp" width="230" height="205" alt="">
+              <span>NuiNui</span>
+            </div>
+            <div class="power"><span class="power-light"></span> POWER</div>
+          </div>
+
+          <div class="bezel">
+            <div class="screen">
+              <div class="screen-image" id="screen-image" aria-hidden="true">
+                <div class="cartridge-art football-art">
+                  <img src="./media/football-save.webp" width="1000" height="667" alt="" fetchpriority="high">
+                </div>
+                <canvas class="lcd-dither" hidden></canvas>
+              </div>
+              <div class="screen-caption" aria-live="polite" aria-atomic="true">
+                <h2 id="screen-title" lang="en">Football Save</h2>
+                <span class="screen-count" id="screen-count" aria-hidden="true">01 / 03</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="control-deck">
+            <div class="directions" role="group" aria-label="切換卡帶">
+              <div class="select-bar">
+                <button type="button" data-step="-1" class="previous" aria-label="上一款遊戲" disabled></button>
+                <button type="button" data-step="1" class="next" aria-label="下一款遊戲" disabled></button>
+              </div>
+              <span class="control-label" aria-hidden="true">SELECT</span>
+            </div>
+
+            <div class="speaker" aria-hidden="true"><i></i><i></i><i></i></div>
+
+            <div class="start-control">
+              <a class="start" id="start-game" href="./games/football-save-game/" aria-label="START 開始遊玩 Football Save">
+                <span class="play-icon" aria-hidden="true"></span>
+              </a>
+              <span class="control-label" aria-hidden="true">START</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="library" id="games" aria-labelledby="games-title">
+          <div class="library-heading">
+            <h2 id="games-title">遊戲卡帶</h2>
+          </div>
+          <ul class="cartridges">
+            <li>
+              <a class="cartridge" data-game="football-save-game" href="./games/football-save-game/" aria-current="true" aria-labelledby="football-title" aria-describedby="football-description">
+                <div class="cartridge-label">
+                  <div class="cartridge-art football-art" aria-hidden="true">
+                    <img src="./media/football-save.webp" width="1000" height="667" alt="">
+                  </div>
+                  <div class="cartridge-copy">
+                    <h3 id="football-title" lang="en">Football Save</h3>
+                    <p id="football-description">看準時機撲球，守住球門。</p>
+                  </div>
+                  <span class="cartridge-play" aria-hidden="true"><span class="play-icon"></span></span>
+                </div>
+                <span class="cartridge-contacts" aria-hidden="true"></span>
+              </a>
+            </li>
+            <li>
+              <a class="cartridge" data-game="nuinui-run" href="./games/nuinui-run/" aria-labelledby="run-title" aria-describedby="run-description">
+                <div class="cartridge-label">
+                  <div class="cartridge-art island-art" data-lcd-cover="./media/nuinui-run-lcd.webp" aria-hidden="true">
+                    <img class="island-cloud" src="./games/nuinui-run/cloud.webp" width="252" height="103" alt="">
+                    <span class="island-shore"></span>
+                    <img class="island-palm" src="./games/nuinui-run/palm.webp" width="316" height="367" alt="">
+                    <img class="island-cat" src="./games/nuinui-run/kitten.webp" width="230" height="205" alt="">
+                  </div>
+                  <div class="cartridge-copy">
+                    <h3 id="run-title" lang="en">NuiNui Run</h3>
+                    <p id="run-description">跳過水道和石頭，挑戰最遠距離。</p>
+                  </div>
+                  <span class="cartridge-play" aria-hidden="true"><span class="play-icon"></span></span>
+                </div>
+                <span class="cartridge-contacts" aria-hidden="true"></span>
+              </a>
+            </li>
+            <li>
+              <a class="cartridge" data-game="nuinui-run-3d" href="./games/nuinui-run-3d/" aria-labelledby="run-3d-title" aria-describedby="run-3d-description">
+                <div class="cartridge-label">
+                  <div class="cartridge-art coast-art" aria-hidden="true">
+                    <img src="./media/nuinui-run-3d.webp" width="760" height="360" alt="">
+                  </div>
+                  <div class="cartridge-copy">
+                    <h3 id="run-3d-title" lang="en">NuiNui Run 3D</h3>
+                    <p id="run-3d-description">沿海岸換道、跳躍，收集鮪魚。</p>
+                  </div>
+                  <span class="cartridge-play" aria-hidden="true"><span class="play-icon"></span></span>
+                </div>
+                <span class="cartridge-contacts" aria-hidden="true"></span>
+              </a>
+            </li>
+          </ul>
+          <p id="keyboard-tip" class="keyboard-tip" hidden>用左右方向鍵切換，按 START 開始遊戲。</p>
+        </section>
+      </div>
+    </main>
+  </body>
+</html>

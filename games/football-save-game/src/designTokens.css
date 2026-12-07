@@ -1,0 +1,88 @@
+/* ============================================
+   Football Save — Design System Tokens
+   卡通可愛風格設計系統
+   ============================================ */
+
+/* === 色彩系統 (Tailwind v4 @theme — generates utility classes) === */
+@theme {
+  /* Page Background: 溫暖明黃色 */
+  --color-bg: #FEDB41;
+  --color-surface: #FFFDF9;
+
+  /* Primary: 活潑青藍色 (用於按鈕、吊帶) */
+  --color-primary: #00C2E8;
+  --color-primary-dark: #009EBF;
+  --color-primary-darker: #008EA6;
+  --color-primary-light: #CBEFF7;
+
+  /* Secondary: 亮金黃色 (用於狀態藥丸、貼紙，已由綠色調整為黃色) */
+  --color-secondary: #FFD600;
+  --color-secondary-dark: #E0BC00;
+  --color-secondary-light: #FFF9C4;
+
+  /* Accent: 珊瑚紅 (用於主標題、歷史最高徽章) */
+  --color-accent: #FF6B6B;
+  --color-accent-dark: #E05353;
+  --color-accent-light: #FFECEC;
+
+  /* Highlight: 暖陽金黃 (用於星級、高亮) */
+  --color-highlight: #FFD600;
+  --color-highlight-dark: #E0BC00;
+
+  /* Leaderboard Tab: 粉紫色 */
+  --color-purple: #B794F4;
+  --color-purple-dark: #9F7AEA;
+
+  /* Neutral & Text */
+  --color-text: #4E342E;
+  --color-text-light: #7E655F;
+  --color-text-white: #FFFFFF;
+  --color-score-bg: #F2EEE5;
+
+  /* 特效色 */
+  --color-score: #FFD600;
+  --color-danger: #EF5350;
+  --color-success: #66BB6A;
+
+  /* 3D 陰影色 */
+  --color-shadow-olive: #D3C8B4;
+}
+
+/* === 非色彩 tokens (consumed via var() in CSS) === */
+:root {
+  /* === 字體 === */
+  --font-display: 'Nunito', 'M PLUS Rounded 1c', system-ui, sans-serif;
+  --font-body: 'Nunito', system-ui, sans-serif;
+
+  /* === 圓角 === */
+  --radius-sm: 8px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --radius-xl: 32px;
+  --radius-full: 9999px;
+
+  /* === 陰影（柔和卡通陰影） === */
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.08);
+  --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.12);
+  --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.16);
+  --shadow-glow-gold: 0 0 24px rgba(255, 215, 0, 0.5);
+  --shadow-glow-accent: 0 0 20px rgba(255, 183, 77, 0.4);
+  --shadow-cartoon: 0 6px 0 rgba(0, 0, 0, 0.15);
+
+  /* === 描邊 === */
+  --stroke-width: 3px;
+  --stroke-color: #4E342E;
+  --stroke-color-light: #8D6E63;
+
+  /* === 間距 === */
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 32px;
+  --space-2xl: 48px;
+
+  /* === 撲球區域色彩 === */
+  --color-save-zone: #ffd700;
+  --color-save-zone-pulse: #ff9800;
+}

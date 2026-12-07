@@ -1,0 +1,18 @@
+:root{background:#e8f0ea;color:#203a35;font-family:system-ui,"PingFang TC","Noto Sans TC",sans-serif}
+*{box-sizing:border-box}
+body{margin:0}
+main{max-width:55rem;margin:auto;padding:clamp(20px,6vw,56px) clamp(12px,3vw,24px)}
+h1{margin:0 0 .55rem;font-size:clamp(1.5rem,5vw,2.25rem);letter-spacing:.04em}
+p{font-size:1rem;color:#455d52;margin:0 0 1.5rem}
+figure{margin:0;border-radius:18px;overflow:hidden;background:#f4cc9b;box-shadow:0 12px 35px #293a2b20}
+figcaption{display:grid;grid-template-columns:1fr 1fr;background:#fffcf1;font-weight:700;text-align:center;font-size:1rem}
+figcaption span{padding:.60rem}
+figcaption span+span{border-left:1px solid #dfdfcc}
+video{display:block;width:100%;height:auto;aspect-ratio:7/4;background:#e8c395}
+.controls{display:flex;justify-content:space-between;align-items:center;gap:.6rem;flex-wrap:wrap;margin-top:1rem}
+.speeds{display:flex;gap:.45rem}
+button,a{font:inherit;min-height:44px;padding:.55rem .7rem;border-radius:11px}
+button{border:1px solid #a9bbb2;background:#f9fcf9;color:#244c45;cursor:pointer}
+button[aria-pressed=true]{background:#22685b;border-color:#22685b;color:#fffef8}
+a{display:inline-flex;align-items:center;color:#22685b;font-weight:700}
+:focus-visible{outline:3px solid #22685b;outline-offset:3px}

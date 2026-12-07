@@ -1,0 +1,16 @@
+{
+  "name": "nuinui-game-box",
+  "private": true,
+  "workspaces": [
+    "games/*"
+  ],
+  "scripts": {
+    "dev": "npm run build && vite preview --port 5173",
+    "build": "npm run build --workspaces && node scripts/build-portal.mjs",
+    "preview": "vite preview",
+    "lint": "npm run lint --workspaces"
+  },
+  "devDependencies": {
+    "vite": "^8.1.1"
+  }
+}

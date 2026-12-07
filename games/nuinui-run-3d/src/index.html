@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#e7efe7">
+<meta name="description" content="沿著海島沙路，跳過漂流木、鑽過橫桿，收集小鮪魚。">
+<title>NuiNui Run 3D</title>
+<link rel="preload" href="./kitten-run-atlas.webp" as="image">
+<link rel="preload" href="./nuinui-entry-turn.webp" as="image">
+<link rel="preload" href="./loading-tail.webp" as="image">
+<link rel="preload" href="./opening-wordmark-tail.webp" as="image">
+<link rel="stylesheet" href="./game.css">
+  <link rel="preload" as="image" href="./coastal-obstacles.webp">
+</head>
+<body>
+<main class="game is-opening is-loading" id="game" aria-label="NuiNui Run 3D">
+  <!-- game-box-home -->
+  <canvas id="scene" aria-label="海島跑酷畫面"></canvas>
+  <canvas class="power-effects" id="power-effects" aria-hidden="true"></canvas>
+  <div class="hud" id="hud" inert>
+    <div class="meters" aria-label="遊戲進度">
+      <span class="counter"><strong id="distance">0</strong><small> m</small></span>
+      <span class="counter fish-counter"><img class="fish-icon" src="./hud-tuna.webp" alt=""><strong id="fish">0</strong><span class="sr-only">尾鮪魚在手上</span></span>
+    </div>
+    <div class="utility">
+      <button id="sound" class="icon-button" type="button" aria-label="開啟背景音樂與音效" aria-pressed="false"></button>
+      <button id="pause" class="icon-button" type="button" aria-label="暫停" disabled><span class="pause-icon" aria-hidden="true"></span></button>
+    </div>
+  </div>
+  <div class="fish-loss" id="fish-loss" role="status" hidden></div>
+  <div class="boost" id="boost" hidden>
+    <svg aria-hidden="true" class="boost-paw" viewBox="0 0 24 24" fill="currentColor">
+      <ellipse cx="5" cy="9.2" rx="2.2" ry="2.8" transform="rotate(-24 5 9.2)"/>
+      <ellipse cx="9.5" cy="5.8" rx="2.3" ry="2.9"/>
+      <ellipse cx="14.5" cy="5.8" rx="2.3" ry="2.9"/>
+      <ellipse cx="19" cy="9.2" rx="2.2" ry="2.8" transform="rotate(24 19 9.2)"/>
+      <path d="M12 12.4c-2.1-1.4-4.2.4-5.6 2.2C3.4 18.3 5 22 8.2 21.5c2-.3 2.4-1 3.8-1s1.8.7 3.8 1c3.2.5 4.8-3.2 1.8-6.9-1.4-1.8-3.5-3.6-5.6-2.2Z"/>
+    </svg><span id="boost-label" role="status">無敵衝刺</span><progress id="boost-time" value="0" max="6" aria-label="肉泥變身剩餘時間"></progress>
+  </div>
+  <section class="opening" id="opening" aria-labelledby="opening-title" inert>
+    <div class="opening-foreground" aria-hidden="true">
+      <img class="opening-leaves opening-leaves-top" src="./opening-leaves-top.webp" alt="">
+      <img class="opening-leaves opening-leaves-left" src="./opening-leaves-left.webp" alt="">
+      <img class="opening-leaves opening-leaves-right" src="./opening-leaves-right.webp" alt="">
+    </div>
+    <div class="opening-frame">
+      <div class="opening-logo">
+        <h1 class="sr-only" id="opening-title" lang="en">NuiNui Run 3D</h1>
+        <svg class="opening-wordmark" viewBox="0 0 460 260" aria-hidden="true" focusable="false">
+          <defs>
+            <g id="wordmark-nuinui">
+              <path d="M43 106 47 52l43 52 2-57 M116 62l-1 23c0 26 38 26 39 0l1-24 M178 67l-1 35"/>
+              <path d="m177 38 2 1"/>
+              <path d="m207 102 1-56 43 54 1-56 M278 61l-1 23c0 26 38 26 39 0l1-24 M340 65l-1 33"/>
+              <path d="m340 37 2 1"/>
+            </g>
+            <g id="wordmark-run">
+              <path d="m102 209 2-69c27-4 51-4 51 16 0 16-18 22-46 20l46 33 M185 159l-1 27c0 32 44 33 45 0l1-29 M260 208l1-48m0 20c4-29 45-31 45-2l-1 29"/>
+            </g>
+            <filter id="wordmark-tail-edge" x="-20%" y="-20%" width="140%" height="145%">
+              <feGaussianBlur in="SourceAlpha" stdDeviation="4.5" result="softSilhouette"/>
+              <feComponentTransfer in="softSilhouette" result="paperSilhouette">
+                <feFuncA type="linear" slope="12" intercept="-.75"/>
+              </feComponentTransfer>
+              <feOffset in="paperSilhouette" dx="1" dy="6" result="outerSilhouette"/>
+              <feFlood style="flood-color:var(--wordmark-cut-edge)" result="paperColor"/>
+              <feComposite in="paperColor" in2="outerSilhouette" operator="in" result="paper"/>
+              <feOffset in="paperSilhouette" dy="2" result="shadedSilhouette"/>
+              <feFlood style="flood-color:var(--wordmark-cut-shade)" result="shadeColor"/>
+              <feComposite in="shadeColor" in2="shadedSilhouette" operator="in" result="shade"/>
+              <feComponentTransfer in="softSilhouette" result="outlineSilhouette">
+                <feFuncA type="linear" slope="12" intercept="-2.15"/>
+              </feComponentTransfer>
+              <feFlood style="flood-color:var(--wordmark-outline)" result="ink"/>
+              <feComposite in="ink" in2="outlineSilhouette" operator="in" result="outline"/>
+              <feMerge>
+                <feMergeNode in="paper"/><feMergeNode in="shade"/><feMergeNode in="outline"/><feMergeNode in="SourceGraphic"/>
+              </feMerge>
+            </filter>
+            <linearGradient id="wordmark-cream" gradientUnits="userSpaceOnUse" x1="0" y1="30" x2="0" y2="120">
+              <stop stop-color="#fff3df"/><stop offset="1" stop-color="#ffe2b6"/>
+            </linearGradient>
+            <linearGradient id="wordmark-gold" gradientUnits="userSpaceOnUse" x1="0" y1="125" x2="0" y2="225">
+              <stop stop-color="#ffdc79"/><stop offset="1" stop-color="#ffc04d"/>
+            </linearGradient>
+          </defs>
+          <g class="opening-logo-tail">
+            <image href="./opening-wordmark-tail.webp" x="298" y="99" width="123" height="111" preserveAspectRatio="none" filter="url(#wordmark-tail-edge)"/>
+          </g>
+          <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <g stroke="var(--wordmark-cut-edge)" stroke-width="62" transform="translate(1 9)">
+              <use href="#wordmark-nuinui"/><use href="#wordmark-run"/>
+            </g>
+            <g stroke="var(--wordmark-cut-shade)" stroke-width="56" transform="translate(0 5)">
+              <use href="#wordmark-nuinui"/><use href="#wordmark-run"/>
+            </g>
+            <g stroke="var(--wordmark-outline)" stroke-width="47">
+              <use href="#wordmark-nuinui"/><use href="#wordmark-run"/>
+            </g>
+            <use href="#wordmark-nuinui" stroke="#cf9875" stroke-width="22" transform="translate(0 2)"/>
+            <use href="#wordmark-run" stroke="#c37b45" stroke-width="26" transform="translate(0 2)"/>
+            <use href="#wordmark-nuinui" stroke="url(#wordmark-cream)" stroke-width="22"/>
+            <use href="#wordmark-run" stroke="url(#wordmark-gold)" stroke-width="26"/>
+          </g>
+          <text x="355" y="240" fill="#ffdc79" stroke="var(--wordmark-outline)" stroke-width="7" stroke-linejoin="round" paint-order="stroke" font-family="system-ui, sans-serif" font-size="36" font-weight="900">3D</text>
+        </svg>
+      </div>
+      <div class="opening-cta">
+        <img class="opening-button-paw" src="./opening-button-paw.webp" width="144" height="131" alt="">
+        <button id="start" class="opening-start" type="button" aria-describedby="opening-controls" disabled><span lang="en">TAP TO START</span></button>
+        <img class="opening-button-paw" src="./opening-button-paw.webp" width="144" height="131" alt="">
+      </div>
+      <p class="sr-only" id="opening-controls">左右換道、上滑跳躍、下滑蹲低。也可使用方向鍵。</p>
+    </div>
+  </section>
+  <div class="panel-shell" id="panel-shell" hidden>
+    <div class="result-cat" id="result-cat" aria-hidden="true">
+      <div class="result-cat-head">
+        <img class="result-cat-head-art" src="./result-cat-head.webp" width="384" height="384" alt="">
+        <svg class="result-cat-expression" viewBox="0 0 1254 1254" focusable="false">
+          <g class="result-cat-blink">
+            <defs>
+              <linearGradient id="blink-fur" x2="0" y2="1">
+                <stop stop-color="#f8e0cf"/><stop offset="1" stop-color="#efd4c2"/>
+              </linearGradient>
+            </defs>
+            <ellipse cx="412" cy="719" rx="116" ry="175" fill="url(#blink-fur)"/>
+            <ellipse cx="837" cy="720" rx="116" ry="175" fill="url(#blink-fur)"/>
+            <path d="M342 734q71 62 140 0m284 0q71 62 140 0" fill="none" stroke="#69412e" stroke-width="20" stroke-linecap="round"/>
+          </g>
+          <g class="result-cat-excited">
+            <ellipse cx="625" cy="926" rx="87" ry="57" fill="#f0d5c3"/>
+            <path d="M559 899q66 30 132 0-8 80-66 80t-66-80Z" fill="#6e392b"/>
+            <path d="M592 958q33-29 66 0-14 19-33 19t-33-19Z" fill="#f48c7b"/>
+            <path d="M402 636q0 24 24 24-24 0-24 24 0-24-24-24 24 0 24-24ZM812 636q0 24 24 24-24 0-24 24 0-24-24-24 24 0 24-24Z" fill="#fff6dd"/>
+            <path d="M65 440 13 405m82 9-31-59m1125 85 52-35m-82 9 31-59" fill="none" stroke="#ffdb7e" stroke-width="23" stroke-linecap="round"/>
+          </g>
+        </svg>
+      </div>
+      <img class="result-cat-paw result-cat-paw-left" src="./result-cat-peek.webp" width="384" height="245" alt="">
+      <img class="result-cat-paw result-cat-paw-right" src="./result-cat-peek.webp" width="384" height="245" alt="">
+    </div>
+    <section class="panel" id="panel" aria-labelledby="title" tabindex="-1">
+      <h2 id="title">NuiNui Run 3D</h2>
+      <p id="message"></p>
+      <p class="result-hint" id="result-hint" hidden><span id="hint-direction" aria-hidden="true"></span><span id="hint-text"></span></p>
+      <dl class="result-stats" id="result-stats" hidden>
+        <div><dt><img class="result-stat-icon" src="./result-distance.svg" alt="" width="32" height="32">距離</dt><dd><span id="result-distance">0</span><small> m</small></dd></div>
+        <div><dt><img class="result-stat-icon" src="./hud-tuna.webp" alt="" width="32" height="32">累計鮪魚</dt><dd><span id="result-fish">0</span><small> 尾</small></dd></div>
+        <div><dt><img class="result-stat-icon" src="./result-record.svg" alt="" width="32" height="32">最遠紀錄</dt><dd><span id="result-best">0</span><small> m</small></dd></div>
+      </dl>
+      <button id="primary" type="button" disabled><span id="primary-label">繼續跑</span><img src="./opening-button-paw.webp" alt="" width="24" height="22"></button>
+    </section>
+  </div>
+  <section class="loading" id="loading" aria-label="載入遊戲">
+    <div class="loading-controls">
+      <p id="loading-status" role="status">正在準備海島跑道…</p>
+      <div class="loading-meter" id="loading-meter">
+        <progress class="sr-only" id="loading-progress" aria-label="載入進度" max="12" value="0"></progress>
+        <output id="loading-percent" aria-hidden="true">0%</output>
+        <div class="loading-track" aria-hidden="true"><span class="loading-fill"></span></div>
+      </div>
+      <button class="loading-retry" id="loading-retry" type="button" hidden>重新載入</button>
+    </div>
+  </section>
+</main>
+<script type="module" src="./boot.mjs"></script>
+</body>
+</html>

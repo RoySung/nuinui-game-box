@@ -1,0 +1,60 @@
+{
+  "metaTitle": "Football Save ⚽",
+  "metaDesc": "Football Save - 點擊撲救飛來的足球！可愛卡通風格的手機足球小遊戲。",
+  "instructions": {
+    "part1": "點擊進入畫面的足球進行撲救！",
+    "part2": "必須等球飛入",
+    "bottomZone": "下方區域",
+    "part3": "才算成功。",
+    "part4": "若過早點擊則無效。",
+    "part5": "隨時間流逝，球速會越來越快！"
+  },
+  "startGame": "開始遊戲",
+  "timesUp": "時間到！",
+  "totalSaves": "總共撲救成功",
+  "restartGame": "再玩一次",
+  "newBest": "新紀錄",
+  "gameSummaryDesc": "你成功挑戰了撲救極限！",
+  "savesEarned": "你成功撲救了 {{count}} 球！",
+  "shareScore": "分享分數",
+  "backToMenu": "返回主選單",
+  "feedback": {
+    "amazing": "太厲害了！",
+    "greatJob": "表現不錯！",
+    "keepTrying": "繼續加油！",
+    "tryAgain": "再試一次！"
+  },
+  "hud": {
+    "goal": "GOAL",
+    "time": "TIME",
+    "saveZone": "撲救區域",
+    "best": "最高紀錄"
+  },
+  "leaderboard": {
+    "title": "排行榜",
+    "enterName": "輸入你的暱稱",
+    "submit": "送出分數",
+    "rank": "名次",
+    "player": "玩家",
+    "score": "分數",
+    "you": "你",
+    "checkingRound": "正在驗證對局成績…",
+    "unrankedRound": "本局未列入排行榜。",
+    "notQualified": "分數未達排行榜門檻",
+    "loading": "載入中...",
+    "error": "排行榜載入失敗",
+    "defaultName": "玩家名",
+    "nicknamePlaceholder": "輸入名字 (最多 12 字)",
+    "submitting": "送出中...",
+    "qualificationRequired": "輸入名字以傳送分數！",
+    "notConfigured": "排行榜未啟用（請配置 .env）"
+  },
+  "aboutMe": {
+    "title": "開發者：Roy Sung",
+    "close": "關閉"
+  },
+  "share": {
+    "canvasText": "成功撲救了 {{count}} 球！",
+    "message": "⚽ Football Save — 我撲救了 {{count}} 球！\n你能超越我嗎？來挑戰吧！\n🎮 {{shareUrl}}"
+  }
+}

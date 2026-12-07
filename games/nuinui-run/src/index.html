@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#a4bbc3">
+<meta name="description" content="Run, jump, and set a new best on a hand-drawn island.">
+<title>NuiNui Run</title>
+<link rel="preload" href="kitten-poses.webp" as="image" fetchpriority="high">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="game.js"></script>
+</head>
+<body>
+<main id="game" data-phase="ready" aria-label="NuiNui Run">
+  <canvas id="scene" aria-hidden="true"></canvas>
+  <div id="hud" class="hud" aria-hidden="true">
+    <div class="meters"><span id="distance">0000</span><span class="unit">m</span></div>
+    <div class="best">Best <span id="best">0</span> m</div>
+  </div>
+  <div id="power" class="power" hidden>
+    <span>Invincible</span>
+    <progress id="power-fill" max="6" value="0" aria-label="Invincibility remaining"></progress>
+    <span id="power-time">0.0 s</span>
+  </div>
+  <div class="controls">
+    <button id="sound" type="button" data-sound="on" aria-label="Mute sound" title="Mute sound">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path class="sound-speaker" d="M4 9h4l5-4v14l-5-4H4z"/>
+        <path class="sound-waves" d="M16 8q4 4 0 8m3-11q6 7 0 14"/>
+        <path class="sound-mute" d="m17 10 4 4m0-4-4 4"/>
+        <path class="sound-play" d="m17 8.5 5 3.5-5 3.5z"/>
+      </svg>
+    </button>
+    <button id="pause" type="button" aria-label="Pause" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path class="pause-bars" d="M8 5v14m8-14v14"/>
+        <path class="pause-play" d="m9 5 10 7-10 7z"/>
+      </svg>
+    </button>
+  </div>
+  <audio id="music" src="island-bgm.mp3" preload="auto" autoplay loop></audio>
+  <section id="opening" class="opening" aria-labelledby="opening-title">
+    <div class="opening-board">
+      <h1 id="opening-title">NuiNui Run</h1>
+      <p id="opening-first" class="opening-first">First run</p>
+      <p id="opening-record" class="opening-record" hidden>
+        <span>Best</span>
+        <strong><span id="opening-best"></span> <small>m</small></strong>
+      </p>
+    </div>
+    <button id="start" class="opening-start" type="button" aria-describedby="opening-tip">
+      Run <span class="opening-arrow" aria-hidden="true"></span>
+    </button>
+    <p id="opening-tip" class="opening-tip">Tap / Space to jump</p>
+  </section>
+  <section id="card" class="card" aria-labelledby="title" hidden>
+    <h2 id="title">Paused</h2>
+    <p id="message" aria-live="polite" hidden></p>
+    <button type="button" id="action">Resume</button>
+  </section>
+</main>
+</body>
+</html>

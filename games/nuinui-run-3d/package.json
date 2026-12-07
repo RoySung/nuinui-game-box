@@ -1,0 +1,15 @@
+{
+  "name": "nuinui-run-3d",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite src",
+    "build": "node scripts/build.js",
+    "test": "node --test",
+    "lint": "oxlint --ignore-pattern 'src/vendor/**' src scripts test"
+  },
+  "devDependencies": {
+    "oxlint": "^1.71.0",
+    "vite": "^8.1.1"
+  }
+}

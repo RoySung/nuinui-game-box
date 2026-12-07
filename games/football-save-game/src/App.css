@@ -1,0 +1,1056 @@
+/* ============================================
+   Football Save — Game UI Styles
+   卡通可愛風格遊戲元件
+   ============================================ */
+
+/* === 遊戲標題 === */
+.game-title {
+  font-family: var(--font-display);
+  font-weight: 900;
+  color: var(--color-score);
+  text-shadow:
+    -2px -2px 0 var(--stroke-color),
+    2px -2px 0 var(--stroke-color),
+    -2px 2px 0 var(--stroke-color),
+    2px 2px 0 var(--stroke-color),
+    0 4px 8px rgba(0, 0, 0, 0.2);
+  letter-spacing: 0.02em;
+}
+
+/* === 遊戲按鈕（通用） === */
+.game-btn {
+  font-family: var(--font-display);
+  font-weight: 900;
+  border: none;
+  border-radius: var(--radius-full);
+  cursor: pointer;
+  transition:
+    transform 0.1s ease,
+    box-shadow 0.1s ease;
+  position: relative;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.15);
+  box-shadow: 0 8px 0 var(--color-primary-dark);
+}
+
+.game-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 0 var(--color-primary-dark);
+}
+
+.game-btn:active {
+  transform: translateY(6px);
+  box-shadow: 0 2px 0 var(--color-primary-dark);
+}
+
+/* Primary button (sky-blue 3D) */
+.game-btn-primary {
+  background: var(--color-primary);
+  color: var(--color-text-white);
+  box-shadow: 0 8px 0 var(--color-primary-dark);
+}
+
+.game-btn-primary:hover {
+  box-shadow: 0 10px 0 var(--color-primary-dark);
+}
+
+.game-btn-primary:active {
+  box-shadow: 0 2px 0 var(--color-primary-dark);
+}
+
+/* Secondary button (yellow 3D) */
+.game-btn-secondary {
+  background: var(--color-secondary);
+  color: var(--color-text);
+  box-shadow: 0 8px 0 var(--color-secondary-dark);
+}
+
+.game-btn-secondary:hover {
+  box-shadow: 0 10px 0 var(--color-secondary-dark);
+}
+
+.game-btn-secondary:active {
+  box-shadow: 0 2px 0 var(--color-secondary-dark);
+}
+
+/* === 遊戲卡片/面板 === */
+.game-card {
+  background: var(--color-surface);
+  border: none;
+  border-radius: 40px;
+  box-shadow: 0 16px 0 var(--color-shadow-olive);
+  position: relative;
+  overflow: visible; /* 允許標籤、按鈕超出邊界 */
+}
+
+/* 頂部紅標籤 */
+.badge-new-best {
+  position: absolute;
+  top: -18px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: linear-gradient(180deg, #ff8a8a 0%, var(--color-accent) 100%);
+  color: var(--color-text-white);
+  padding: 6px 24px;
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 1.1rem;
+  border-radius: 16px;
+  box-shadow: 0 4px 0 var(--color-accent-dark);
+  z-index: 10;
+  text-transform: uppercase;
+  white-space: nowrap;
+  letter-spacing: 0.05em;
+}
+
+/* 頂部懸掛藍絲帶 */
+.lvl-ribbon {
+  position: absolute;
+  top: 12px; /* 往下移避免被紅色標籤完全遮擋 */
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--color-primary);
+  color: var(--color-text-white);
+  padding: 10px 14px 12px 14px;
+  border-radius: 0 0 16px 16px;
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 0.85rem;
+  box-shadow: 0 4px 0 var(--color-primary-dark);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  width: 80px;
+  z-index: 9;
+}
+
+.lvl-ribbon-star {
+  font-size: 1.25rem;
+  color: var(--color-highlight);
+  line-height: 1;
+}
+
+/* 泡泡糖標題 */
+.game-title-cartoon {
+  font-family: var(--font-display);
+  font-size: 2.5rem;
+  font-weight: 900;
+  color: var(--color-highlight);
+  text-shadow:
+    -2px -2px 0 var(--color-text-white),
+    2px -2px 0 var(--color-text-white),
+    -2px 2px 0 var(--color-text-white),
+    2px 2px 0 var(--color-text-white),
+    0 5px 0 var(--color-highlight-dark);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  margin-top: 32px; /* 已移除 ribbon，縮小上邊距 */
+  margin-bottom: 8px;
+}
+
+/* 灰色得分框 */
+.score-box {
+  background-color: var(--color-score-bg);
+  border-radius: 28px;
+  padding: 14px 24px;
+  width: 85%;
+  margin: 12px auto 20px auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-shadow: inset 0 3px 6px rgba(0, 0, 0, 0.06);
+}
+
+.score-box-label {
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: var(--color-text-light);
+  margin-bottom: 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.score-box-value {
+  font-family: var(--font-display);
+  font-size: 4rem;
+  font-weight: 900;
+  color: var(--color-text);
+  line-height: 1;
+}
+
+.score-box-best {
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: var(--color-accent);
+  margin-top: 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+/* 分享按鈕與貼紙 */
+.btn-share-container {
+  position: relative;
+  width: 85%;
+  margin: 12px auto;
+}
+
+.btn-share {
+  width: 100%;
+  background: var(--color-primary);
+  color: var(--color-text-white);
+  padding: 14px 24px;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 900;
+  border-radius: var(--radius-full);
+  border: none;
+  cursor: pointer;
+  box-shadow: 0 6px 0 var(--color-primary-dark);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition:
+    transform 0.1s ease,
+    box-shadow 0.1s ease;
+  text-transform: uppercase;
+}
+
+.btn-share:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 0 var(--color-primary-dark);
+}
+
+.btn-share:active {
+  transform: translateY(4px);
+  box-shadow: 0 2px 0 var(--color-primary-dark);
+}
+
+.badge-sticker {
+  position: absolute;
+  right: -10px;
+  top: -16px;
+  width: 56px;
+  height: 56px;
+  background: var(--color-secondary);
+  border-radius: 50%;
+  box-shadow:
+    0 4px 0 var(--color-secondary-dark),
+    0 4px 8px rgba(0, 0, 0, 0.15);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-text-white);
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 0.72rem;
+  line-height: 1.1;
+  transform: rotate(12deg);
+  text-align: center;
+  pointer-events: none;
+}
+
+/* 底部浮動按鈕區 */
+.footer-btn-container {
+  position: absolute;
+  bottom: -32px;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+  z-index: 20;
+  pointer-events: auto;
+}
+
+.btn-round-cyan {
+  width: 64px;
+  height: 64px;
+  background: var(--color-primary);
+  border-radius: 22px;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-text-white);
+  box-shadow: 0 6px 0 var(--color-primary-darker);
+  transition:
+    transform 0.1s ease,
+    box-shadow 0.1s ease;
+}
+
+.btn-round-cyan:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 0 var(--color-primary-darker);
+}
+
+.btn-round-cyan:active {
+  transform: translateY(4px);
+  box-shadow: 0 2px 0 var(--color-primary-darker);
+}
+
+.btn-round-cyan svg {
+  width: 28px;
+  height: 28px;
+  fill: currentColor;
+  stroke: currentColor;
+  stroke-width: 0.5px;
+}
+
+/* Highlight button (e.g. Restart) styling */
+.btn-round-highlight {
+  background: var(--color-secondary);
+  box-shadow: 0 6px 0 var(--color-secondary-dark);
+}
+
+.btn-round-highlight:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 0 var(--color-secondary-dark);
+}
+
+.btn-round-highlight:active {
+  transform: translateY(4px);
+  box-shadow: 0 2px 0 var(--color-secondary-dark);
+}
+
+/* === HUD 藥丸型元素 === */
+.hud-pill {
+  font-family: var(--font-display);
+  font-weight: 800;
+  background: var(--color-surface);
+  border: var(--stroke-width) solid var(--stroke-color);
+  border-radius: var(--radius-full);
+  box-shadow:
+    var(--shadow-md),
+    0 3px 0 rgba(0, 0, 0, 0.12);
+  color: var(--color-text);
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-sm) var(--space-md);
+  font-size: 1.25rem;
+  line-height: 1;
+}
+
+.hud-pill-warning {
+  animation: pulseWarning 0.8s ease-in-out infinite;
+}
+
+.hud-pill-critical {
+  animation:
+    pulseCritical 0.4s ease-in-out infinite,
+    shakeCritical 0.2s infinite;
+  color: #d84315;
+  border-color: #ff5722;
+}
+
+@keyframes pulseCritical {
+  0%,
+  100% {
+    background-color: #ffccbc;
+  }
+  50% {
+    background-color: #ff8a65;
+  }
+}
+
+@keyframes shakeCritical {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-2px);
+  }
+  75% {
+    transform: translateX(2px);
+  }
+}
+
+.hud-label {
+  font-size: 0.7rem;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  color: var(--color-text-light);
+  background: var(--color-accent-light);
+  padding: 2px 8px;
+  border-radius: var(--radius-full);
+}
+
+/* === 說明文字泡泡 === */
+.info-bubble {
+  background: rgba(255, 255, 255, 0.85);
+  border: 2px solid var(--color-primary-light);
+  border-radius: var(--radius-lg);
+  padding: var(--space-md) var(--space-lg);
+  color: var(--color-text);
+  font-size: 0.9rem;
+  line-height: 1.7;
+}
+
+/* === 動畫輔助類別 === */
+.anim-float {
+  animation: float 2.5s ease-in-out infinite;
+}
+
+.anim-bounce-in {
+  animation: bounceIn 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55) forwards;
+}
+
+.anim-fade-in {
+  animation: fadeIn 0.5s ease-out forwards;
+}
+
+.anim-pulse {
+  animation: pulse 1.5s ease-in-out infinite;
+}
+
+.anim-spin {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.anim-slide-down {
+  animation: slideDown 0.4s ease-out forwards;
+}
+
+.anim-score-pop {
+  animation: scorePop 0.3s ease-out;
+}
+
+/* === Logo 圖片 === */
+.game-logo {
+  max-width: 280px;
+  width: 80%;
+  height: auto;
+  filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.2));
+  cursor: pointer;
+  transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.game-logo:not(.logo-shocked):not(.logo-angry):hover {
+  animation: logo-hover-sway 0.8s ease-in-out infinite;
+}
+
+.game-logo:active {
+  transform: scale(0.95);
+}
+
+/* When logo is in shocked state, we apply a rapid shaking/vibrating animation */
+.logo-shocked {
+  animation: logo-shock-shake 0.15s infinite linear;
+}
+
+/* When logo is in angry state, we apply an intense shaking/vibrating animation with red glow */
+.logo-angry {
+  animation: logo-angry-shake 0.08s infinite linear;
+  filter: drop-shadow(0 0 15px rgba(255, 68, 68, 0.75))
+    drop-shadow(0 4px 12px rgba(0, 0, 0, 0.3));
+}
+
+@keyframes logo-hover-sway {
+  0%,
+  100% {
+    transform: rotate(0deg) scale(1.05);
+  }
+  25% {
+    transform: rotate(-4deg) scale(1.05);
+  }
+  75% {
+    transform: rotate(4deg) scale(1.05);
+  }
+}
+
+@keyframes logo-shock-shake {
+  0% {
+    transform: translate(1px, 1px) rotate(0deg) scale(1.08);
+  }
+  10% {
+    transform: translate(-1px, -2px) rotate(-1deg) scale(1.08);
+  }
+  20% {
+    transform: translate(-3px, 0px) rotate(1deg) scale(1.08);
+  }
+  30% {
+    transform: translate(0px, 2px) rotate(0deg) scale(1.08);
+  }
+  40% {
+    transform: translate(1px, -1px) rotate(1deg) scale(1.08);
+  }
+  50% {
+    transform: translate(-1px, 2px) rotate(-1deg) scale(1.08);
+  }
+  60% {
+    transform: translate(-3px, 1px) rotate(0deg) scale(1.08);
+  }
+  70% {
+    transform: translate(2px, 1px) rotate(-1deg) scale(1.08);
+  }
+  80% {
+    transform: translate(-1px, -1px) rotate(1deg) scale(1.08);
+  }
+  90% {
+    transform: translate(2px, 2px) rotate(0deg) scale(1.08);
+  }
+  100% {
+    transform: translate(1px, -2px) rotate(-1deg) scale(1.08);
+  }
+}
+
+@keyframes logo-angry-shake {
+  0% {
+    transform: translate(2px, 2px) rotate(0deg) scale(1.1);
+  }
+  10% {
+    transform: translate(-2px, -3px) rotate(-1.5deg) scale(1.1);
+  }
+  20% {
+    transform: translate(-4px, 0px) rotate(1.5deg) scale(1.1);
+  }
+  30% {
+    transform: translate(0px, 3px) rotate(0deg) scale(1.1);
+  }
+  40% {
+    transform: translate(2px, -2px) rotate(1.5deg) scale(1.1);
+  }
+  50% {
+    transform: translate(-2px, 3px) rotate(-1.5deg) scale(1.1);
+  }
+  60% {
+    transform: translate(-4px, 2px) rotate(0deg) scale(1.1);
+  }
+  70% {
+    transform: translate(3px, 2px) rotate(-1.5deg) scale(1.1);
+  }
+  80% {
+    transform: translate(-2px, -2px) rotate(1.5deg) scale(1.1);
+  }
+  90% {
+    transform: translate(3px, 3px) rotate(0deg) scale(1.1);
+  }
+  100% {
+    transform: translate(2px, -3px) rotate(-1.5deg) scale(1.1);
+  }
+}
+
+/* === 分數展示（Game Over 畫面）=== */
+.score-display {
+  font-family: var(--font-display);
+  font-weight: 900;
+  color: var(--color-score);
+  text-shadow:
+    -3px -3px 0 var(--stroke-color),
+    3px -3px 0 var(--stroke-color),
+    -3px 3px 0 var(--stroke-color),
+    3px 3px 0 var(--stroke-color),
+    0 0 20px rgba(255, 215, 0, 0.4);
+}
+
+/* === 裝飾星星 === */
+.star-decoration {
+  color: var(--color-score);
+  text-shadow: 0 0 10px rgba(255, 215, 0, 0.6);
+}
+
+/* === Overlay 背景 === */
+.overlay-bright {
+  background: linear-gradient(
+    135deg,
+    rgba(254, 219, 65, 0.45) 0%,
+    rgba(0, 194, 232, 0.35) 50%,
+    rgba(254, 219, 65, 0.45) 100%
+  );
+  background-size: 200% 200%;
+  animation: gradient-flow 8s ease infinite;
+  backdrop-filter: blur(4px);
+  z-index: 10;
+}
+
+.overlay-bright::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-color: var(--color-bg); /* 初始純黃色 */
+  z-index: -1;
+  animation: overlay-yellow-fade 2s ease-in-out forwards;
+  pointer-events: none;
+}
+
+@keyframes overlay-yellow-fade {
+  0% {
+    opacity: 1;
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes gradient-flow {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+.overlay-celebration {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 248, 225, 0.92) 0%,
+    rgba(255, 224, 178, 0.9) 50%,
+    rgba(244, 143, 177, 0.85) 100%
+  );
+  backdrop-filter: blur(6px);
+}
+
+/* === 撲球區域標示（虛線框與標籤）=== */
+.save-zone-container {
+  position: absolute;
+  bottom: calc(
+    12px + env(safe-area-inset-bottom, 0px)
+  ); /* Respect safe area on iOS notch devices */
+  left: 12px;
+  right: 12px;
+  height: 38%; /* Reduced from 50% to be further away from the kicker */
+  box-sizing: border-box;
+  z-index: 5; /* Ensure it's above Phaser Canvas but below standard UI components */
+  transition:
+    opacity 1000ms cubic-bezier(0.4, 0, 0.2, 1),
+    transform 1000ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.save-zone-guide {
+  width: 100%;
+  height: 100%;
+  border: 6px dashed var(--color-save-zone);
+  border-radius: var(--radius-lg); /* Rounded on all four sides */
+  background: linear-gradient(
+    180deg,
+    rgba(255, 215, 0, 0.14) 0%,
+    rgba(255, 215, 0, 0.02) 100%
+  );
+  opacity: 1; /* High visibility during countdown */
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  box-sizing: border-box;
+  /* Strong dark border contours for maximum contrast on light and dark background elements */
+  filter: drop-shadow(0 0 3px var(--stroke-color))
+    drop-shadow(0 4px 6px rgba(0, 0, 0, 0.45));
+  animation: pulse-border 2s infinite ease-in-out;
+}
+
+.save-zone-label {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 0.85rem;
+  color: var(--stroke-color);
+  background: var(--color-save-zone);
+  border: 3px solid var(--stroke-color); /* Thicker border */
+  border-radius: var(--radius-full);
+  padding: 6px 16px;
+  margin-top: -20px; /* Offset to sit centered on the 6px dashed border */
+  box-shadow: 0 4px 0 var(--stroke-color); /* Cartoon 3D shadow */
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+}
+
+@keyframes pulse-border {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 2px var(--stroke-color))
+      drop-shadow(0 2px 4px rgba(0, 0, 0, 0.3));
+    background: linear-gradient(
+      180deg,
+      rgba(255, 215, 0, 0.1) 0%,
+      rgba(255, 215, 0, 0.02) 100%
+    );
+    border-color: var(--color-save-zone);
+  }
+  50% {
+    filter: drop-shadow(0 0 4px var(--stroke-color))
+      drop-shadow(0 4px 10px rgba(255, 215, 0, 0.45));
+    background: linear-gradient(
+      180deg,
+      rgba(255, 215, 0, 0.18) 0%,
+      rgba(255, 215, 0, 0.03) 100%
+    );
+    border-color: var(--color-save-zone-pulse);
+  }
+}
+
+/* === 倒數計時數字樣式 === */
+.countdown-number {
+  font-family: var(--font-display);
+  font-size: 8rem;
+  font-weight: 900;
+  color: var(--color-accent);
+  text-shadow:
+    -4px -4px 0 var(--stroke-color),
+    4px -4px 0 var(--stroke-color),
+    -4px 4px 0 var(--stroke-color),
+    4px 4px 0 var(--stroke-color),
+    0 8px 0 rgba(0, 0, 0, 0.25);
+  transform-origin: center;
+}
+
+.anim-countdown-pop {
+  animation: countdown-pop 1s cubic-bezier(0.175, 0.885, 0.32, 1.275) infinite;
+}
+
+@keyframes countdown-pop {
+  0% {
+    transform: scale(0.3);
+    opacity: 0;
+  }
+  25% {
+    transform: scale(1.15);
+    opacity: 1;
+  }
+  75% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(0.85);
+    opacity: 0;
+  }
+}
+
+/* === 語言切換按鈕 (方案 B: 雙語並存 Pill) === */
+.lang-toggle-container {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  z-index: 50;
+  pointer-events: auto;
+}
+
+.lang-toggle-pill {
+  display: flex;
+  align-items: center;
+  background: var(--color-surface);
+  border: 2px solid var(--stroke-color);
+  border-radius: var(--radius-full);
+  padding: 3px;
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.15);
+  transition:
+    transform 0.1s ease,
+    box-shadow 0.1s ease;
+  cursor: pointer;
+  user-select: none;
+}
+
+.lang-toggle-pill:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 5px 0 rgba(0, 0, 0, 0.15);
+}
+
+.lang-toggle-pill:active {
+  transform: translateY(1px);
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.15);
+}
+
+.lang-item {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 0.8rem;
+  color: var(--color-text-light);
+  padding: 4px 10px;
+  border-radius: var(--radius-full);
+  transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  line-height: 1;
+}
+
+.lang-item.active {
+  background: linear-gradient(180deg, #81d4fa 0%, #4fc3f7 50%, #29b6f6 100%);
+  color: var(--color-text-white);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+  box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.1);
+}
+
+/* === 排行榜與輸入框樣式 === */
+
+.nickname-input-container {
+  width: 85%;
+  margin: 12px auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: center;
+}
+
+.game-input {
+  width: 100%;
+  padding: 12px 20px;
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--color-text);
+  background-color: var(--color-score-bg);
+  border: 3px solid var(--stroke-color);
+  border-radius: var(--radius-full);
+  outline: none;
+  box-shadow:
+    inset 0 2px 4px rgba(0, 0, 0, 0.1),
+    0 4px 0 rgba(0, 0, 0, 0.05);
+  transition: all 0.2s ease;
+  text-align: center;
+}
+
+.game-input:focus {
+  border-color: var(--color-primary);
+  box-shadow:
+    inset 0 2px 4px rgba(0, 0, 0, 0.05),
+    0 0 0 4px rgba(79, 195, 247, 0.25);
+}
+
+.leaderboard-title {
+  font-family: var(--font-display);
+  font-size: 1.8rem;
+  font-weight: 900;
+  color: var(--color-highlight);
+  margin-top: 15px;
+  margin-bottom: 10px;
+  text-shadow:
+    -1.5px -1.5px 0 var(--color-text-white),
+    1.5px -1.5px 0 var(--color-text-white),
+    -1.5px 1.5px 0 var(--color-text-white),
+    1.5px 1.5px 0 var(--color-text-white),
+    0 3px 0 var(--color-highlight-dark);
+}
+
+.leaderboard-container {
+  width: 90%;
+  max-height: 200px;
+  margin: 10px auto;
+  background: var(--color-score-bg);
+  border-radius: 20px;
+  border: 3px solid var(--stroke-color);
+  box-shadow: inset 0 3px 6px rgba(0, 0, 0, 0.08);
+  overflow: clip;
+  display: flex;
+  flex-direction: column;
+}
+
+.leaderboard-scroll-area {
+  flex: 1;
+  overflow-y: auto;
+  box-sizing: border-box;
+}
+
+/* Custom Scrollbar for Leaderboard */
+.leaderboard-scroll-area::-webkit-scrollbar {
+  width: 8px;
+}
+.leaderboard-scroll-area::-webkit-scrollbar-track {
+  background: transparent;
+}
+.leaderboard-scroll-area::-webkit-scrollbar-thumb {
+  background: var(--color-primary-light);
+  border-radius: 10px;
+  border: 2px solid var(--color-score-bg);
+}
+
+.leaderboard-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.leaderboard-header {
+  border-bottom: 2px solid var(--stroke-color);
+  color: var(--color-text-light);
+  font-weight: 800;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 6px 10px 6px 10px;
+  position: sticky;
+  top: 0;
+  background: var(--color-score-bg);
+  z-index: 1;
+}
+
+.leaderboard-row {
+  border-bottom: 1px dashed rgba(78, 52, 46, 0.15);
+  transition: background-color 0.2s ease;
+}
+
+.leaderboard-row:last-child {
+  border-bottom: none;
+}
+
+.leaderboard-row.highlighted-row {
+  background-color: rgba(255, 235, 59, 0.25);
+  font-weight: 800;
+}
+
+.leaderboard-cell {
+  padding: 8px 10px;
+  vertical-align: middle;
+}
+
+.cell-rank {
+  width: 15%;
+  text-align: center;
+  font-weight: 900;
+}
+
+.cell-name {
+  width: 60%;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 0;
+}
+
+.cell-score {
+  width: 25%;
+  text-align: center;
+  font-weight: 900;
+  color: var(--color-accent);
+}
+
+/* Rank Medals/Badges */
+.rank-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  font-size: 0.75rem;
+  font-weight: 900;
+  color: var(--color-text-white);
+  border: 2px solid var(--stroke-color);
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.15);
+}
+
+.rank-gold {
+  background: linear-gradient(180deg, #ffd700 0%, #ffb300 100%);
+  color: #5d4037;
+}
+
+.rank-silver {
+  background: linear-gradient(180deg, #e0e0e0 0%, #b0bec5 100%);
+  color: #37474f;
+}
+
+.rank-bronze {
+  background: linear-gradient(180deg, #ffab91 0%, #d84315 100%);
+}
+
+.rank-normal {
+  color: var(--color-text-light);
+  border: none;
+  box-shadow: none;
+}
+
+.leaderboard-status-text {
+  font-size: 0.9rem;
+  color: var(--color-text-light);
+  font-weight: 700;
+  padding: 20px;
+  text-align: center;
+}
+
+.leaderboard-not-qualified {
+  font-size: 0.8rem;
+  color: var(--color-accent-dark);
+  font-weight: 900;
+  margin: 12px auto;
+  text-align: center;
+  width: 85%;
+  background: var(--color-accent-light);
+  border: var(--stroke-width) solid var(--color-accent);
+  border-radius: var(--radius-md);
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.1);
+  padding: 8px;
+}
+
+/* Safe Area Utilities */
+.pt-safe {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+.bottom-safe-4 {
+  bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+}
+
+/* Volume Switcher Button */
+.volume-toggle-container {
+  position: absolute;
+  bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+  left: 1rem;
+  z-index: 50;
+  pointer-events: auto;
+}
+
+.volume-toggle-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-surface);
+  border: 2px solid var(--stroke-color);
+  border-radius: var(--radius-full);
+  padding: 0;
+  width: 32px;
+  height: 32px;
+  box-shadow: 0 4px 0 var(--stroke-color);
+  transition:
+    transform 0.1s ease,
+    box-shadow 0.1s ease;
+  cursor: pointer;
+  user-select: none;
+  color: var(--color-text);
+  outline: none;
+}
+
+.volume-toggle-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 0 var(--stroke-color);
+}
+
+.volume-toggle-btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 var(--stroke-color);
+}
+
+.volume-toggle-btn svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* Disabled button interactions and styling */
+.game-btn:disabled,
+.btn-round-cyan:disabled {
+  pointer-events: none !important;
+  cursor: not-allowed;
+  transform: none !important;
+}
+
+.game-btn:disabled {
+  opacity: 0.6;
+}

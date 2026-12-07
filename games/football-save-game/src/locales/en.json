@@ -1,0 +1,60 @@
+{
+  "metaTitle": "Football Save ⚽",
+  "metaDesc": "Football Save - Tap to save the incoming footballs! A cute cartoon-style mobile football mini-game.",
+  "instructions": {
+    "part1": "Tap the incoming footballs to save them!",
+    "part2": "You must wait until the ball enters the ",
+    "bottomZone": "bottom zone",
+    "part3": " for a successful save.",
+    "part4": "Tapping too early will not count.",
+    "part5": "The ball speed increases over time!"
+  },
+  "startGame": "Start Game",
+  "timesUp": "Time's Up!",
+  "totalSaves": "Total Saves",
+  "restartGame": "Play Again",
+  "newBest": "New Best",
+  "gameSummaryDesc": "You beat the best save challenge!",
+  "savesEarned": "YOU SAVED {{count}} BALLS!",
+  "shareScore": "SHARE",
+  "backToMenu": "Back to Menu",
+  "feedback": {
+    "amazing": "Amazing!",
+    "greatJob": "Great Job!",
+    "keepTrying": "Keep Trying!",
+    "tryAgain": "Try Again!"
+  },
+  "hud": {
+    "goal": "GOAL",
+    "time": "TIME",
+    "saveZone": "SAVE ZONE",
+    "best": "BEST"
+  },
+  "leaderboard": {
+    "title": "LEADERBOARD",
+    "enterName": "ENTER YOUR NICKNAME",
+    "submit": "SUBMIT",
+    "rank": "Rank",
+    "player": "Player",
+    "score": "Score",
+    "you": "YOU",
+    "checkingRound": "Checking ranked score…",
+    "unrankedRound": "This round is unranked.",
+    "notQualified": "Not qualified for leaderboard",
+    "loading": "Loading...",
+    "error": "Failed to load leaderboard",
+    "defaultName": "Player",
+    "nicknamePlaceholder": "Name (up to 12 chars)",
+    "submitting": "SUBMITTING...",
+    "qualificationRequired": "Enter name to submit your score!",
+    "notConfigured": "Leaderboard not configured (Check .env)"
+  },
+  "aboutMe": {
+    "title": "Dev: Roy Sung",
+    "close": "Close"
+  },
+  "share": {
+    "canvasText": "{{count}} SAVES!",
+    "message": "⚽ Football Save — I saved {{count}} balls!\nCan you beat my score? Try now!\n🎮 {{shareUrl}}"
+  }
+}
