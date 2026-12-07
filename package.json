@@ -11,6 +11,14 @@
     "lint": "npm run lint --workspaces"
   },
   "devDependencies": {
-    "vite": "^8.1.1"
+    "vite": "^8.4.1"
+  },
+  "overrides": {
+    "@firebase/firestore": {
+      "@grpc/grpc-js": "^1.14.7"
+    },
+    "@firebase/database": {
+      "faye-websocket": "^0.12.0"
+    }
   }
 }
