@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
-import { type LeaderboardEntry } from "../leaderboard";
+import { type LeaderboardEntry } from "../leaderboard-validation";
 
 interface LeaderboardViewProps {
   entries: LeaderboardEntry[];
@@ -9,6 +9,7 @@ interface LeaderboardViewProps {
   currentNickname?: string;
   currentScore?: number;
   scoreSubmitted?: boolean;
+  submittedEntryId?: string | null;
   containerClassName?: string;
 }
 
@@ -19,6 +20,7 @@ export function LeaderboardView({
   currentNickname,
   currentScore,
   scoreSubmitted,
+  submittedEntryId,
   containerClassName = "leaderboard-container",
 }: LeaderboardViewProps) {
   const { t } = useTranslation();
@@ -42,7 +44,6 @@ export function LeaderboardView({
       return () => clearTimeout(timer);
     }
   }, [isLoading, scoreSubmitted, entries]);
-
 
   return (
     <>
@@ -73,12 +74,15 @@ export function LeaderboardView({
               </thead>
               <tbody>
                 {entries.map((entry, index) => {
-                  const isCurrentPlayerScore =
+                  const isCurrentPlayerScore = Boolean(
                     scoreSubmitted &&
-                    currentNickname &&
-                    entry.name === currentNickname.trim() &&
-                    currentScore !== undefined &&
-                    entry.score === currentScore;
+                    (submittedEntryId
+                      ? entry.id === submittedEntryId
+                      : currentNickname &&
+                        entry.name === currentNickname.trim() &&
+                        currentScore !== undefined &&
+                        entry.score === currentScore),
+                  );
 
                   let rankClass = "rank-normal";
                   if (index === 0) rankClass = "rank-gold";
@@ -109,7 +113,7 @@ export function LeaderboardView({
                 {entries.length === 0 && (
                   <tr>
                     <td colSpan={3} className="leaderboard-status-text">
-                      No entries yet!
+                      {t("leaderboard.empty")}
                     </td>
                   </tr>
                 )}

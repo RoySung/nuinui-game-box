@@ -19,7 +19,6 @@ if (!fs.existsSync(BACKUP_DIR)) {
 }
 
 const assets = [
-  { name: 'bg_stadium.png', type: 'image', maxWidth: 1280 },
   { name: 'football.png', type: 'image', maxWidth: 256 },
   { name: 'goalkeeper_sheet.png', type: 'sheet', width: 1024, height: 1024 },
   { name: 'striker_sheet.png', type: 'sheet', width: 1024, height: 1024 },

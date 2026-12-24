@@ -2,9 +2,8 @@ import { useState, useEffect, useCallback } from "react";
 import { useTranslation } from "react-i18next";
 import { LeaderboardView } from "./LeaderboardView";
 import { GAME_CONSTANTS } from "../constants";
-import { type LeaderboardEntry } from "../leaderboard";
+import { type LeaderboardEntry } from "../leaderboard-validation";
 import { AboutMe } from "./AboutMe";
-import { shareScore } from "../shareUtils";
 
 interface GameOverScreenProps {
   score: number;
@@ -16,6 +15,7 @@ interface GameOverScreenProps {
   setNickname: (name: string) => void;
   ranking: "unavailable" | "checking" | "qualified" | "belowCutoff";
   scoreSubmitted: boolean;
+  submittedEntryId: string | null;
   submittingScore: boolean;
   handleSubmitScore: () => void;
   loadLeaderboard: () => Promise<void>;
@@ -39,6 +39,7 @@ export function GameOverScreen({
   setNickname,
   ranking,
   scoreSubmitted,
+  submittedEntryId,
   submittingScore,
   handleSubmitScore,
   loadLeaderboard,
@@ -59,6 +60,7 @@ export function GameOverScreen({
     if (isSharing) return;
     setIsSharing(true);
     try {
+      const { shareScore } = await import("../shareUtils");
       await shareScore(score, i18n.language);
     } finally {
       setIsSharing(false);
@@ -103,13 +105,18 @@ export function GameOverScreen({
             </div>
 
             {/* Nickname Input & Submission */}
-            {isFirebaseConfigured && ranking === "qualified" && !scoreSubmitted ? (
+            {isFirebaseConfigured &&
+            ranking === "qualified" &&
+            !scoreSubmitted ? (
               <div className={`nickname-input-container ${delayedBtnClass}`}>
                 <input
                   type="text"
                   value={nickname}
                   onChange={(e) => {
-                    const val = e.target.value.substring(0, GAME_CONSTANTS.LEADERBOARD_MAX_NAME_LENGTH);
+                    const val = e.target.value.substring(
+                      0,
+                      GAME_CONSTANTS.LEADERBOARD_MAX_NAME_LENGTH,
+                    );
                     setNickname(val);
                   }}
                   placeholder={t("leaderboard.nicknamePlaceholder")}
@@ -127,16 +134,23 @@ export function GameOverScreen({
                   disabled={submittingScore || !nickname.trim() || !showButtons}
                   className="game-btn game-btn-secondary py-2 px-6 text-md w-full"
                 >
-                  {submittingScore ? t("leaderboard.submitting") : t("leaderboard.submit")}
+                  {submittingScore
+                    ? t("leaderboard.submitting")
+                    : t("leaderboard.submit")}
                 </button>
               </div>
-            ) : !scoreSubmitted && (
-              <div className={`leaderboard-not-qualified ${delayedBtnClass}`}>
-                {!isFirebaseConfigured ? t("leaderboard.notConfigured")
-                  : ranking === "checking" ? t("leaderboard.checkingRound")
-                  : ranking === "unavailable" ? t("leaderboard.unrankedRound")
-                  : t("leaderboard.notQualified")}
-              </div>
+            ) : (
+              !scoreSubmitted && (
+                <div className={`leaderboard-not-qualified ${delayedBtnClass}`}>
+                  {!isFirebaseConfigured
+                    ? t("leaderboard.notConfigured")
+                    : ranking === "checking"
+                      ? t("leaderboard.checkingRound")
+                      : ranking === "unavailable"
+                        ? t("leaderboard.unrankedRound")
+                        : t("leaderboard.notQualified")}
+                </div>
+              )
             )}
 
             {/* View Leaderboard Button */}
@@ -161,6 +175,7 @@ export function GameOverScreen({
               currentNickname={nickname}
               currentScore={score}
               scoreSubmitted={scoreSubmitted}
+              submittedEntryId={submittedEntryId}
             />
 
             {/* Back to Summary Button */}
@@ -169,11 +184,10 @@ export function GameOverScreen({
               disabled={!showButtons}
               className={`game-btn game-btn-secondary py-2.5 px-6 text-md w-[85%] mt-2 ${delayedBtnClass}`}
             >
-              {t("backToMenu")}
+              {t("leaderboard.backToSummary")}
             </button>
           </>
         )}
-
 
         {/* Footer Buttons floating at bottom */}
         <div className={`footer-btn-container ${delayedBtnClass}`}>
@@ -182,10 +196,23 @@ export function GameOverScreen({
             disabled={!showButtons || isSharing}
             className="btn-round-cyan"
             title={t("shareScore")}
+            aria-label={t("shareScore")}
           >
             {isSharing ? (
-              <svg viewBox="0 0 24 24" className="anim-spin" fill="none" stroke="currentColor" strokeWidth="3">
-                <circle cx="12" cy="12" r="10" strokeDasharray="32 32" strokeLinecap="round" />
+              <svg
+                viewBox="0 0 24 24"
+                className="anim-spin"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="3"
+              >
+                <circle
+                  cx="12"
+                  cy="12"
+                  r="10"
+                  strokeDasharray="32 32"
+                  strokeLinecap="round"
+                />
               </svg>
             ) : (
               <svg viewBox="0 0 24 24">
@@ -198,6 +225,7 @@ export function GameOverScreen({
             disabled={!showButtons}
             className="btn-round-cyan btn-round-highlight"
             title={t("restartGame")}
+            aria-label={t("restartGame")}
           >
             <svg viewBox="0 0 24 24">
               <path d="M17.65 6.35A7.958 7.958 0 0 0 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0 1 12 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z" />
@@ -208,6 +236,7 @@ export function GameOverScreen({
             disabled={!showButtons}
             className="btn-round-cyan"
             title={t("backToMenu")}
+            aria-label={t("backToMenu")}
           >
             <svg viewBox="0 0 24 24">
               <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z" />

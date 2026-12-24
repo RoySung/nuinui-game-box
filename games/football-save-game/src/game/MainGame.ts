@@ -4,12 +4,12 @@ import { EventBus } from "./EventBus";
 import { GAME_CONSTANTS } from "../constants";
 import { getMatchDuration } from "../match-duration";
 import { readPreference } from "../preferences";
-import type { RankedRound, RankedShot } from "../ranked-round";
 
 export class MainGame extends Scene {
   private score: number = 0;
-  private rankedRound: RankedRound | null = null;
+  private matchDuration: number = GAME_CONSTANTS.DURATION;
   private timer: number = GAME_CONSTANTS.DURATION;
+  private isAutoplay: boolean = false;
   private timerEvent?: Phaser.Time.TimerEvent;
   private spawnEvent?: Phaser.Time.TimerEvent;
   private isGameOver: boolean = false;
@@ -25,9 +25,14 @@ export class MainGame extends Scene {
   private isGkDiving: boolean = false;
   private baseSpawnDelay: number = GAME_CONSTANTS.BASE_SPAWN_DELAY;
   private saveZoneYMin!: number;
+  private ballMinScale: number = GAME_CONSTANTS.BALL_MIN_SCALE;
+  private ballMaxScale: number = GAME_CONSTANTS.BALL_MAX_SCALE_FACTOR;
+  private ballMinX: number = 0;
+  private ballMaxX: number = 0;
   private isGameStarted: boolean = false;
   private plusTextPool: Phaser.GameObjects.Text[] = [];
   private footballPool!: Phaser.GameObjects.Group;
+  private pendingSpawnCalls: Phaser.Time.TimerEvent[] = [];
   private sharedHitArea!: Phaser.Geom.Circle;
   private isTensionMode: boolean = false;
   private bgTintTween?: Phaser.Tweens.Tween;
@@ -43,8 +48,10 @@ export class MainGame extends Scene {
 
   create() {
     this.score = 0;
-    this.rankedRound = null;
-    this.timer = getMatchDuration(window.location.search);
+    this.matchDuration = getMatchDuration(window.location.search);
+    this.timer = this.matchDuration;
+    this.isAutoplay =
+      new URLSearchParams(window.location.search).get("autoplay") === "true";
     this.isGameOver = false;
     this.isGameStarted = false;
     this.isTensionMode = false;
@@ -91,53 +98,64 @@ export class MainGame extends Scene {
     this.kicker.setOrigin(0.5, 1);
     this.kicker.setDepth(1);
 
-    // Register kicker animations
-    this.anims.create({
-      key: "kicker-kick-right",
-      frames: [
-        { key: "kicker", frame: 0 },
-        { key: "kicker", frame: 1 },
-        { key: "kicker", frame: 0 },
-      ],
-      frameRate: 8,
-      repeat: 0,
-    });
+    // Register kicker animations (global AnimationManager persists across restarts)
+    if (!this.anims.exists("kicker-kick-right")) {
+      this.anims.create({
+        key: "kicker-kick-right",
+        frames: [
+          { key: "kicker", frame: 0 },
+          { key: "kicker", frame: 1 },
+          { key: "kicker", frame: 0 },
+        ],
+        frameRate: 8,
+        repeat: 0,
+      });
+    }
 
-    this.anims.create({
-      key: "kicker-kick-left",
-      frames: [
-        { key: "kicker", frame: 0 },
-        { key: "kicker", frame: 3 },
-        { key: "kicker", frame: 0 },
-      ],
-      frameRate: 8,
-      repeat: 0,
-    });
+    if (!this.anims.exists("kicker-kick-left")) {
+      this.anims.create({
+        key: "kicker-kick-left",
+        frames: [
+          { key: "kicker", frame: 0 },
+          { key: "kicker", frame: 3 },
+          { key: "kicker", frame: 0 },
+        ],
+        frameRate: 8,
+        repeat: 0,
+      });
+    }
 
-    // Create a pool of 3 text objects for "+1" score indicators to avoid GC overhead from dynamic instantiation
+    // Create a pool of 8 text objects for "+1" score indicators to avoid GC overhead from dynamic instantiation
     this.plusTextPool = [];
-    for (let i = 0; i < 3; i++) {
-      const txt = this.add.text(0, 0, "+1", {
-        fontSize: GAME_CONSTANTS.SCORE_EFFECT_FONT_SIZE,
-        fontFamily: "Nunito, sans-serif",
-        fontStyle: "bold",
-        color: GAME_CONSTANTS.SCORE_EFFECT_FONT_COLOR,
-        stroke: GAME_CONSTANTS.SCORE_EFFECT_STROKE_COLOR,
-        strokeThickness: GAME_CONSTANTS.SCORE_EFFECT_STROKE_THICKNESS,
-        shadow: { blur: 10, color: "#000000", fill: true },
-      })
-      .setOrigin(0.5)
-      .setAlpha(0)
-      .setDepth(10);
+    for (let i = 0; i < 8; i++) {
+      const txt = this.add
+        .text(0, 0, "+1", {
+          fontSize: GAME_CONSTANTS.SCORE_EFFECT_FONT_SIZE,
+          fontFamily: "Nunito, sans-serif",
+          fontStyle: "bold",
+          color: GAME_CONSTANTS.SCORE_EFFECT_FONT_COLOR,
+          stroke: GAME_CONSTANTS.SCORE_EFFECT_STROKE_COLOR,
+          strokeThickness: GAME_CONSTANTS.SCORE_EFFECT_STROKE_THICKNESS,
+          shadow: { blur: 10, color: "#000000", fill: true },
+        })
+        .setOrigin(0.5)
+        .setAlpha(0)
+        .setDepth(10);
       this.plusTextPool.push(txt);
     }
 
-    // Create a pool for footballs to avoid GC stuttering on mobile
+    // Create and pre-warm a pool for footballs to avoid mid-game GC stuttering on mobile
+    this.pendingSpawnCalls = [];
     this.footballPool = this.add.group({
       classType: Phaser.GameObjects.Sprite,
-      maxSize: 10,
-      runChildUpdate: false
+      maxSize: 16,
+      runChildUpdate: false,
     });
+    for (let i = 0; i < 12; i++) {
+      const ball = this.add.sprite(-100, -100, "football");
+      ball.setActive(false).setVisible(false);
+      this.footballPool.add(ball);
+    }
 
     // Create a single shared hit area to prevent allocating memory for Geometries on every spawn
     const fbTex = this.textures.get("football")?.get();
@@ -145,7 +163,7 @@ export class MainGame extends Scene {
     this.sharedHitArea = new Phaser.Geom.Circle(
       fbWidth / 2,
       fbWidth / 2,
-      fbWidth * GAME_CONSTANTS.BALL_HITBOX_SCALE
+      fbWidth * GAME_CONSTANTS.BALL_HITBOX_SCALE,
     );
 
     this.updateLayout(width, height);
@@ -154,7 +172,7 @@ export class MainGame extends Scene {
     EventBus.on("restart-game", this.restartGame, this);
     EventBus.on("toggle-mute", this.handleToggleMute, this);
 
-    this.events.on(Phaser.Scenes.Events.SHUTDOWN, () => {
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       EventBus.off("start-game", this.startGame, this);
       EventBus.off("restart-game", this.restartGame, this);
       EventBus.off("toggle-mute", this.handleToggleMute, this);
@@ -181,7 +199,7 @@ export class MainGame extends Scene {
 
   updateLayout(width: number, height: number) {
     this.drawSky();
-    this.clouds.forEach(cloud => {
+    this.clouds.forEach((cloud) => {
       this.animateCloud(cloud, false);
     });
 
@@ -200,26 +218,34 @@ export class MainGame extends Scene {
     const bgWidthFactor = this.bg.width / REF_BG_WIDTH;
     const baseGkWidth = this.goalkeeper.width || 1024;
     const gkScaleMultiplier = 1024 / baseGkWidth;
-    const gkScale = (isLandscape
-      ? Math.min((height * 0.35) / 1024, bgScale * 0.48 * bgWidthFactor)
-      : bgScale * 0.48 * bgWidthFactor) * gkScaleMultiplier;
+    const gkScale =
+      (isLandscape
+        ? Math.min((height * 0.35) / 1024, bgScale * 0.48 * bgWidthFactor)
+        : bgScale * 0.48 * bgWidthFactor) * gkScaleMultiplier;
     this.gkBaseScale = gkScale;
     this.goalkeeper.setScale(gkScale);
-    
+
     // Read safe area bottom inset if available
-    const safeAreaBottomStr = window.getComputedStyle(document.documentElement).getPropertyValue('--safe-area-bottom') || '0px';
+    const safeAreaBottomStr =
+      window
+        .getComputedStyle(document.documentElement)
+        .getPropertyValue("--safe-area-bottom") || "0px";
     const safeAreaBottom = parseFloat(safeAreaBottomStr) || 0;
 
     // Move goalkeeper position (use height - 15 in landscape to position lower, height - (60 + safeAreaBottom) in portrait)
     const portraitOffset = 60 + safeAreaBottom;
-    this.goalkeeper.setPosition(width / 2, height - (isLandscape ? 15 : portraitOffset));
+    this.goalkeeper.setPosition(
+      width / 2,
+      height - (isLandscape ? 15 : portraitOffset),
+    );
 
     // Adjust kicker size (scale relative to background to maintain perspective)
     const baseKickerWidth = this.kicker.width || 1024;
     const kickerScaleMultiplier = 1024 / baseKickerWidth;
-    const kickerScale = (isLandscape
-      ? Math.min((height * 0.15) / 1024, bgScale * 0.22 * bgWidthFactor)
-      : bgScale * 0.22 * bgWidthFactor) * kickerScaleMultiplier;
+    const kickerScale =
+      (isLandscape
+        ? Math.min((height * 0.15) / 1024, bgScale * 0.22 * bgWidthFactor)
+        : bgScale * 0.22 * bgWidthFactor) * kickerScaleMultiplier;
     this.kicker.setScale(kickerScale);
     this.fixedStartX = width / 2;
 
@@ -239,38 +265,43 @@ export class MainGame extends Scene {
     // Save Zone is the bottom 38% of the screen with 12px padding (縮小區域避開射門員，對齊視覺框線)
     const saveZonePercent = GAME_CONSTANTS.SAVE_ZONE_HEIGHT_PERCENT;
     const bottomPadding = GAME_CONSTANTS.SAVE_ZONE_BOTTOM_PADDING;
-    this.saveZoneYMin = height * (1 - saveZonePercent) - (bottomPadding + safeAreaBottom);
+    this.saveZoneYMin =
+      height * (1 - saveZonePercent) - (bottomPadding + safeAreaBottom);
+
+    // Precompute ball scale & horizontal bounds once per resize (instead of per spawn)
+    const textureWidth = this.textures.get("football")?.get().width || 2048;
+    const ballScaleMultiplier = 2048 / textureWidth;
+    this.ballMaxScale =
+      (isLandscape
+        ? Math.min(
+            (height * 0.2 * 0.7) / 1024,
+            bgScale * GAME_CONSTANTS.BALL_MAX_SCALE_FACTOR * bgWidthFactor,
+          )
+        : bgScale * GAME_CONSTANTS.BALL_MAX_SCALE_FACTOR * bgWidthFactor) *
+      ballScaleMultiplier;
+    this.ballMinScale = GAME_CONSTANTS.BALL_MIN_SCALE * ballScaleMultiplier;
+    const maxBallRadius = (this.ballMaxScale * textureWidth) / 2;
+    this.ballMinX = maxBallRadius;
+    this.ballMaxX = width - maxBallRadius;
 
     if (!this.isGameOver && !this.isGkDiving) {
       this.startGoalkeeperBreathing();
     }
   }
 
-  startGame(round: RankedRound | null = null) {
+  startGame() {
     if (this.isGameStarted) return;
     this.isGameStarted = true;
-    this.rankedRound = round;
     this.isGameOver = false;
 
     this.timerEvent = this.time.addEvent({
-      delay: round ? 100 : 1000,
+      delay: 1000,
       callback: this.onTimerTick,
       callbackScope: this,
       loop: true,
     });
 
-    if (round) {
-      for (const shot of round.shots) {
-        const delay = Math.max(0, round.startTime + shot.kickMs - performance.now());
-        this.time.delayedCall(delay, () => {
-          if (!this.isGameOver && performance.now() < round.startTime + shot.launchMs + 150) {
-            this.spawnFootball(shot);
-          }
-        });
-      }
-    } else {
-      this.scheduleNextSpawn();
-    }
+    this.scheduleNextSpawn();
 
     EventBus.emit("game-started");
     EventBus.emit("update-score", this.score);
@@ -283,11 +314,7 @@ export class MainGame extends Scene {
 
   onTimerTick() {
     if (this.isGameOver) return;
-    const next = this.rankedRound
-      ? Math.max(0, GAME_CONSTANTS.DURATION - Math.floor((performance.now() - this.rankedRound.startTime) / 1000))
-      : Math.max(0, this.timer - 1);
-    if (next === this.timer && next !== 0) return;
-    this.timer = next;
+    this.timer = Math.max(0, this.timer - 1);
     EventBus.emit("update-timer", this.timer);
 
     if (this.timer <= GAME_CONSTANTS.TENSION_TIME_THRESHOLD && this.timer > 0) {
@@ -295,7 +322,8 @@ export class MainGame extends Scene {
 
       // Camera shake: intensity builds up as time runs out
       const remaining = this.timer;
-      const intensity = GAME_CONSTANTS.TENSION_SHAKE_BASE_INTENSITY - (remaining * 0.001);
+      const intensity =
+        GAME_CONSTANTS.TENSION_SHAKE_BASE_INTENSITY - remaining * 0.001;
       this.cameras.main.shake(1000, Math.max(0.001, intensity));
 
       // Sky sunset gradient transition
@@ -307,7 +335,7 @@ export class MainGame extends Scene {
           ease: "Quad.easeOut",
           onUpdate: () => {
             this.drawSky();
-          }
+          },
         });
       }
 
@@ -326,7 +354,7 @@ export class MainGame extends Scene {
             const b = Math.floor(255 - progress * 225);
             const tint = Phaser.Display.Color.GetColor(255, g, b);
             this.bg.setTint(tint);
-          }
+          },
         });
       }
     }
@@ -340,8 +368,14 @@ export class MainGame extends Scene {
     if (this.isGameOver) return;
 
     // Difficulty scaling: spawn delay decreases as time runs out
-    const progress = 1 - this.timer / GAME_CONSTANTS.DURATION;
-    let currentDelay = this.baseSpawnDelay * (1 - progress * GAME_CONSTANTS.SPAWN_MIN_DELAY_FACTOR); // 2000ms -> 800ms
+    const progress = PhaserMath.Clamp(
+      1 - this.timer / this.matchDuration,
+      0,
+      1,
+    );
+    let currentDelay =
+      this.baseSpawnDelay *
+      (1 - progress * GAME_CONSTANTS.SPAWN_MIN_DELAY_FACTOR); // 1000ms -> 400ms
 
     // Increase kicking frequency in high-tension mode
     if (this.isTensionMode) {
@@ -354,32 +388,20 @@ export class MainGame extends Scene {
     });
   }
 
-  spawnFootball(shot?: RankedShot) {
-    const round = this.rankedRound;
+  spawnFootball() {
     const width = this.cameras.main.width;
     const height = this.cameras.main.height;
 
-    // Calculate dynamic constraints based on the football's scale
-    const isLandscape = width > height;
-    const bgScale = Math.max(width / this.bg.width, height / this.bg.height);
-    const REF_BG_WIDTH = 2048;
-    const bgWidthFactor = this.bg.width / REF_BG_WIDTH;
-    const textureWidth = this.textures.get("football")?.get().width || 2048;
-    const ballScaleMultiplier = 2048 / textureWidth;
-    const maxScale = (isLandscape
-      ? Math.min((height * 0.2 * 0.7) / 1024, bgScale * GAME_CONSTANTS.BALL_MAX_SCALE_FACTOR * bgWidthFactor)
-      : bgScale * GAME_CONSTANTS.BALL_MAX_SCALE_FACTOR * bgWidthFactor) * ballScaleMultiplier;
-    const minScale = GAME_CONSTANTS.BALL_MIN_SCALE * ballScaleMultiplier;
-
-    const maxBallRadius = (maxScale * textureWidth) / 2;
-    const minX = maxBallRadius;
-    const maxX = width - maxBallRadius;
+    const minScale = this.ballMinScale;
+    const maxScale = this.ballMaxScale;
+    const minX = this.ballMinX;
+    const maxX = this.ballMaxX;
 
     // Choose random target path and kicking direction first (bounded by safety margin)
     const targetX = PhaserMath.Clamp(
-      shot ? width * (.1 + .8 * shot.target) : PhaserMath.Between(width * 0.1, width * 0.9),
+      PhaserMath.Between(width * 0.1, width * 0.9),
       minX,
-      maxX
+      maxX,
     );
     const isRightKick = targetX >= width / 2;
 
@@ -387,20 +409,26 @@ export class MainGame extends Scene {
     const startY = this.fixedStartY;
 
     // Randomly determine if this is a lob ball (arcs upward first before falling)
-    const isLob = shot?.lob ?? (Math.random() < GAME_CONSTANTS.LOB_BALL_CHANCE);
+    const isLob = Math.random() < GAME_CONSTANTS.LOB_BALL_CHANCE;
 
     // Play the corresponding kicker animation and apply speed factor
-    const kickerAnimKey = isRightKick ? "kicker-kick-right" : "kicker-kick-left";
+    const kickerAnimKey = isRightKick
+      ? "kicker-kick-right"
+      : "kicker-kick-left";
     this.kicker.play(kickerAnimKey);
     if (this.kicker.anims) {
-      this.kicker.anims.timeScale = this.isTensionMode ? GAME_CONSTANTS.TENSION_ANIM_SPEED_FACTOR : 1.0;
+      this.kicker.anims.timeScale = this.isTensionMode
+        ? GAME_CONSTANTS.TENSION_ANIM_SPEED_FACTOR
+        : 1.0;
     }
 
     // Delay ball spawning to align with physical kick contact frame (adjusted for tension speed)
-    const spawnDelayOffset = shot && round
-      ? Math.max(0, round.startTime + shot.launchMs - performance.now())
-      : GAME_CONSTANTS.BALL_SPAWN_DELAY_OFFSET / (this.isTensionMode ? GAME_CONSTANTS.TENSION_ANIM_SPEED_FACTOR : 1.0);
-    this.time.delayedCall(spawnDelayOffset, () => {
+    const spawnDelayOffset =
+      GAME_CONSTANTS.BALL_SPAWN_DELAY_OFFSET /
+      (this.isTensionMode ? GAME_CONSTANTS.TENSION_ANIM_SPEED_FACTOR : 1.0);
+    const pendingCall = this.time.delayedCall(spawnDelayOffset, () => {
+      const idx = this.pendingSpawnCalls.indexOf(pendingCall);
+      if (idx !== -1) this.pendingSpawnCalls.splice(idx, 1);
       if (this.isGameOver) return;
 
       const targetY = height + 50; // slightly off screen
@@ -425,7 +453,11 @@ export class MainGame extends Scene {
         cp2y = startY + (targetY - startY) * 0.7;
       }
 
-      const football = this.footballPool.get(startX, startY, "football") as Phaser.GameObjects.Sprite;
+      const football = this.footballPool.get(
+        startX,
+        startY,
+        "football",
+      ) as Phaser.GameObjects.Sprite;
       if (!football) return; // safety check if pool is exhausted
 
       football.setActive(true).setVisible(true).setAlpha(1);
@@ -439,47 +471,28 @@ export class MainGame extends Scene {
       // Reuse the sharedHitArea to prevent Geometry instantiation per spawn
       football.setInteractive(this.sharedHitArea, Phaser.Geom.Circle.Contains);
       if (football.input) {
-        football.input.cursor = 'pointer';
+        football.input.cursor = "pointer";
       }
 
-      const progress = 1 - this.timer / GAME_CONSTANTS.DURATION;
-      const baseDuration = isLob ? GAME_CONSTANTS.LOB_BALL_BASE_DURATION : GAME_CONSTANTS.BALL_BASE_DURATION;
-      const duration = baseDuration - progress * (baseDuration * GAME_CONSTANTS.BALL_MIN_DURATION_FACTOR);
-
-      let zoneProgress = 0;
-      if (shot && startY < this.saveZoneYMin) {
-        // Match the visible save-zone crossing to the server's shot timing.
-        let low = 0;
-        let high = 1;
-        for (let step = 0; step < 16; step++) {
-          const t = (low + high) / 2;
-          const mt = 1 - t;
-          const y = mt ** 3 * startY + 3 * mt ** 2 * t * cp1y + 3 * mt * t ** 2 * cp2y + t ** 3 * targetY;
-          if (y < this.saveZoneYMin) low = t;
-          else high = t;
-        }
-        zoneProgress = high;
-      }
+      const progress = PhaserMath.Clamp(
+        1 - this.timer / this.matchDuration,
+        0,
+        1,
+      );
+      const baseDuration = isLob
+        ? GAME_CONSTANTS.LOB_BALL_BASE_DURATION
+        : GAME_CONSTANTS.BALL_BASE_DURATION;
+      const duration =
+        baseDuration -
+        progress * (baseDuration * GAME_CONSTANTS.BALL_MIN_DURATION_FACTOR);
 
       const tween = this.tweens.add({
         targets: football,
         z: { from: 0, to: 1 },
-        duration: shot?.flightMs ?? duration,
-        ease: shot ? "Linear" : isLob ? "Sine.easeInOut" : "Sine.easeIn",
+        duration,
+        ease: isLob ? "Sine.easeInOut" : "Sine.easeIn",
         onUpdate: (twn) => {
-          let t = twn.getValue() || 0;
-          if (shot && round) {
-            const elapsed = performance.now() - round.startTime;
-            const launchToSave = shot.opensMs - shot.launchMs;
-            const elapsedInFlight = Math.max(0, Math.min(shot.flightMs, elapsed - shot.launchMs));
-            if (elapsedInFlight < launchToSave) {
-              const approach = elapsedInFlight / launchToSave;
-              t = zoneProgress * (1 - Math.cos(Math.PI * approach / 2));
-            } else {
-              const exit = (elapsedInFlight - launchToSave) / (shot.flightMs - launchToSave);
-              t = zoneProgress + (1 - zoneProgress) * exit;
-            }
-          }
+          const t = twn.getValue() || 0;
 
           // Pure math bezier curve calculations (zero memory allocation)
           const mt = 1 - t;
@@ -488,8 +501,16 @@ export class MainGame extends Scene {
           const t2 = t * t;
           const t3 = t2 * t;
 
-          const x = mt3 * startX + 3 * mt2 * t * cp1x + 3 * mt * t2 * cp2x + t3 * targetX;
-          const y = mt3 * startY + 3 * mt2 * t * cp1y + 3 * mt * t2 * cp2y + t3 * targetY;
+          const x =
+            mt3 * startX +
+            3 * mt2 * t * cp1x +
+            3 * mt * t2 * cp2x +
+            t3 * targetX;
+          const y =
+            mt3 * startY +
+            3 * mt2 * t * cp1y +
+            3 * mt * t2 * cp2y +
+            t3 * targetY;
           football.setPosition(x, y);
 
           let currentScale: number;
@@ -502,11 +523,16 @@ export class MainGame extends Scene {
             currentScale = minScale + t * (maxScale - minScale);
           }
           football.setScale(currentScale);
-          football.rotation += GAME_CONSTANTS.BALL_ROTATION_SPEED;
+          const frameFactor = this.game.loop.delta / (1000 / 60);
+          football.rotation += GAME_CONSTANTS.BALL_ROTATION_SPEED * frameFactor;
 
           // Auto-play for demo/recording
-          const urlParams = new URLSearchParams(window.location.search);
-          if (urlParams.get("autoplay") === "true" && y >= this.saveZoneYMin && football.input && football.input.enabled) {
+          if (
+            this.isAutoplay &&
+            y >= this.saveZoneYMin &&
+            football.input &&
+            football.input.enabled
+          ) {
             football.emit("pointerdown");
           }
         },
@@ -521,10 +547,6 @@ export class MainGame extends Scene {
       football.off("pointerdown");
       football.on("pointerdown", () => {
         if (this.isGameOver) return;
-        if (shot && round) {
-          const elapsed = performance.now() - round.startTime;
-          if (elapsed < shot.opensMs || elapsed > shot.closesMs) return;
-        }
 
         // Disable further clicks immediately to prevent double-scoring on rapid taps
         football.disableInteractive();
@@ -533,7 +555,6 @@ export class MainGame extends Scene {
         if (football.y >= this.saveZoneYMin) {
           // Success
           this.score++;
-          if (shot && round) round.recordSave(shot.id);
           EventBus.emit("update-score", this.score);
           tween.stop();
 
@@ -570,7 +591,9 @@ export class MainGame extends Scene {
           const jumpHeight = GAME_CONSTANTS.GK_JUMP_HEIGHT * gkScale;
 
           // Speed up the goalkeeper movements in tension mode
-          const speedFactor = this.isTensionMode ? GAME_CONSTANTS.TENSION_ANIM_SPEED_FACTOR : 1.0;
+          const speedFactor = this.isTensionMode
+            ? GAME_CONSTANTS.TENSION_ANIM_SPEED_FACTOR
+            : 1.0;
           const diveDuration = GAME_CONSTANTS.GK_DIVE_DURATION / speedFactor;
           const diveHold = GAME_CONSTANTS.GK_DIVE_HOLD / speedFactor;
           const jumpDuration = GAME_CONSTANTS.GK_JUMP_DURATION / speedFactor;
@@ -632,7 +655,7 @@ export class MainGame extends Scene {
           }
 
           // Success visual effect (pooled +1 text, zero memory allocation)
-          const plusText = this.plusTextPool.find(txt => txt.alpha === 0);
+          const plusText = this.plusTextPool.find((txt) => txt.alpha === 0);
           if (plusText) {
             plusText.setPosition(football.x, football.y);
             plusText.setAlpha(1);
@@ -655,6 +678,7 @@ export class MainGame extends Scene {
         }
       });
     });
+    this.pendingSpawnCalls.push(pendingCall);
   }
 
   gameOver() {
@@ -663,13 +687,27 @@ export class MainGame extends Scene {
     this.stopGoalkeeperBreathing();
     if (this.timerEvent) this.timerEvent.destroy();
     if (this.spawnEvent) this.spawnEvent.destroy();
+    for (const call of this.pendingSpawnCalls) {
+      call.remove(false);
+    }
+    this.pendingSpawnCalls = [];
 
-    // Stop background pulsing tint
+    // Stop sky sunset & background pulsing tint tweens
+    if (this.skyColorTween) {
+      this.skyColorTween.stop();
+      this.skyColorTween = undefined;
+    }
     if (this.bgTintTween) {
       this.bgTintTween.stop();
       this.bgTintTween = undefined;
     }
     this.bg.clearTint();
+
+    // Reset floating "+1" text pool
+    for (const txt of this.plusTextPool) {
+      this.tweens.killTweensOf(txt);
+      txt.setAlpha(0);
+    }
 
     // Reset kicker animation timescale
     if (this.kicker && this.kicker.anims) {
@@ -682,7 +720,7 @@ export class MainGame extends Scene {
     }
 
     // Clean up all in-flight footballs to prevent stale tween callbacks after scene restart
-    this.footballPool.getChildren().forEach(child => {
+    this.footballPool.getChildren().forEach((child) => {
       this.tweens.killTweensOf(child);
       child.off("pointerdown");
       (child as Phaser.GameObjects.Sprite).disableInteractive();
@@ -733,7 +771,13 @@ export class MainGame extends Scene {
     const bottomColor = this.interpolateColor(normalBottom, tensionBottom, t);
 
     this.skyGraphics.clear();
-    this.skyGraphics.fillGradientStyle(topColor, topColor, bottomColor, bottomColor, 1);
+    this.skyGraphics.fillGradientStyle(
+      topColor,
+      topColor,
+      bottomColor,
+      bottomColor,
+      1,
+    );
     this.skyGraphics.fillRect(0, 0, width, height);
   }
 
@@ -753,7 +797,10 @@ export class MainGame extends Scene {
     return (r << 16) | (g << 8) | b;
   }
 
-  private animateCloud(cloud: Phaser.GameObjects.Sprite, startFromLeft: boolean) {
+  private animateCloud(
+    cloud: Phaser.GameObjects.Sprite,
+    startFromLeft: boolean,
+  ) {
     const width = this.cameras.main.width;
     const height = this.cameras.main.height;
 
@@ -774,7 +821,10 @@ export class MainGame extends Scene {
       startX = -cloudWidth / 2;
     } else {
       // For initial setup / resize updates, distribute clouds randomly across screen width
-      startX = Phaser.Math.FloatBetween(-cloudWidth / 2, width + cloudWidth / 2);
+      startX = Phaser.Math.FloatBetween(
+        -cloudWidth / 2,
+        width + cloudWidth / 2,
+      );
     }
     cloud.setX(startX);
 
@@ -796,7 +846,7 @@ export class MainGame extends Scene {
         // Change frame to random cloud style on recycle, and start from offscreen left
         cloud.setFrame(Phaser.Math.Between(0, 3));
         this.animateCloud(cloud, true);
-      }
+      },
     });
   }
 }

@@ -13,4 +13,30 @@ export default defineConfig({
   define: {
     APP_VERSION: JSON.stringify(pkg.version),
   },
+  build: {
+    chunkSizeWarningLimit: 1600,
+    rolldownOptions: {
+      output: {
+        codeSplitting: {
+          groups: [
+            {
+              name: 'vendor-phaser',
+              test: /node_modules[\\/]phaser/,
+              priority: 20,
+            },
+            {
+              name: 'vendor-firebase',
+              test: /node_modules[\\/]@?firebase/,
+              priority: 20,
+            },
+            {
+              name: 'vendor-react',
+              test: /node_modules[\\/](react|react-dom|i18next|react-i18next)/,
+              priority: 15,
+            },
+          ],
+        },
+      },
+    },
+  },
 })

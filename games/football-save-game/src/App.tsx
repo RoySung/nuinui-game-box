@@ -3,24 +3,21 @@ import { PhaserGame } from "./game/PhaserGame";
 import { EventBus } from "./game/EventBus";
 import { useTranslation } from "react-i18next";
 import { type Language } from "./locales";
-import {
-  qualifiesForLeaderboard,
-  fetchLeaderboard,
-  type LeaderboardEntry,
-} from "./leaderboard";
-import { isFirebaseConfigured } from "./firebase";
+import { type LeaderboardEntry } from "./leaderboard-validation";
+import { isFirebaseConfigured } from "./firebase-config";
 import { StartScreen } from "./components/StartScreen";
 import { GameOverScreen } from "./components/GameOverScreen";
 import { GAME_CONSTANTS } from "./constants";
 import { getMatchDuration } from "./match-duration";
 import { readBestScore, readPreference, writePreference } from "./preferences";
-import { startRankedRound, type RankedRound } from "./ranked-round";
 import "./App.css";
 
 function App() {
   const [score, setScore] = useState(0);
   const [sceneReady, setSceneReady] = useState(false);
-  const [timer, setTimer] = useState(() => getMatchDuration(window.location.search));
+  const [timer, setTimer] = useState(() =>
+    getMatchDuration(window.location.search),
+  );
   const [gameState, setGameState] = useState<
     "start" | "countdown" | "playing" | "gameover"
   >("start");
@@ -52,11 +49,13 @@ function App() {
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [isLoadingLeaderboard, setIsLoadingLeaderboard] = useState(false);
   const [leaderboardError, setLeaderboardError] = useState<string | null>(null);
-  const [ranking, setRanking] = useState<"unavailable" | "checking" | "qualified" | "belowCutoff">("unavailable");
-  const rankedRound = useRef<RankedRound | null>(null);
-  const starting = useRef(false);
+  const [ranking, setRanking] = useState<
+    "unavailable" | "checking" | "qualified" | "belowCutoff"
+  >("unavailable");
+  const roundSeq = useRef(0);
   const [submittingScore, setSubmittingScore] = useState(false);
   const [scoreSubmitted, setScoreSubmitted] = useState(false);
+  const [submittedEntryId, setSubmittedEntryId] = useState<string | null>(null);
   const [viewState, setViewState] = useState<"summary" | "leaderboard">(
     "summary",
   );
@@ -72,24 +71,22 @@ function App() {
   }, [lang, t]);
 
   useEffect(() => {
-    EventBus.on("scene-ready", () => setSceneReady(true));
-    EventBus.on("game-started", () => {
+    const handleSceneReady = () => setSceneReady(true);
+    const handleGameStarted = () => {
       setGameState("playing");
-    });
-
-    EventBus.on("update-score", (newScore: number) => {
+    };
+    const handleUpdateScore = (newScore: number) => {
       setScore(newScore);
       setScoreAnimKey((prev) => prev + 1);
-    });
-
-    EventBus.on("update-timer", (newTime: number) => {
+    };
+    const handleUpdateTimer = (newTime: number) => {
       setTimer(newTime);
-    });
-
-    EventBus.on("game-over", (finalScore: number) => {
+    };
+    const handleGameOver = (finalScore: number) => {
       setGameState("gameover");
       setViewState("summary");
       setScoreSubmitted(false);
+      setSubmittedEntryId(null);
 
       const currentBest = readBestScore();
       if (finalScore > currentBest) {
@@ -101,22 +98,45 @@ function App() {
         setIsNewBest(false);
       }
 
-      const round = rankedRound.current;
-      if (round) {
+      const params = new URLSearchParams(window.location.search);
+      const isStandardRound =
+        isFirebaseConfigured &&
+        !params.has("duration") &&
+        params.get("autoplay") !== "true";
+      if (!isStandardRound) {
+        setRanking("unavailable");
+      } else if (finalScore <= 0) {
+        setRanking("belowCutoff");
+      } else {
+        const currentRound = roundSeq.current;
         setRanking("checking");
-        void round.verifiedScore().then(async verifiedScore => {
-          const qualifies = verifiedScore > 0 && await qualifiesForLeaderboard(verifiedScore);
-          if (rankedRound.current === round) setRanking(qualifies ? "qualified" : "belowCutoff");
-        });
+        void import("./leaderboard")
+          .then(({ qualifiesForLeaderboard }) =>
+            qualifiesForLeaderboard(finalScore),
+          )
+          .then((qualifies) => {
+            if (roundSeq.current === currentRound) {
+              setRanking(qualifies ? "qualified" : "belowCutoff");
+            }
+          })
+          .catch(() => {
+            if (roundSeq.current === currentRound) setRanking("unavailable");
+          });
       }
-    });
+    };
+
+    EventBus.on("scene-ready", handleSceneReady);
+    EventBus.on("game-started", handleGameStarted);
+    EventBus.on("update-score", handleUpdateScore);
+    EventBus.on("update-timer", handleUpdateTimer);
+    EventBus.on("game-over", handleGameOver);
 
     return () => {
-      EventBus.removeListener("scene-ready");
-      EventBus.removeListener("game-started");
-      EventBus.removeListener("update-score");
-      EventBus.removeListener("update-timer");
-      EventBus.removeListener("game-over");
+      EventBus.off("scene-ready", handleSceneReady);
+      EventBus.off("game-started", handleGameStarted);
+      EventBus.off("update-score", handleUpdateScore);
+      EventBus.off("update-timer", handleUpdateTimer);
+      EventBus.off("game-over", handleGameOver);
       if (countdownIntervalRef.current) {
         clearTimeout(countdownIntervalRef.current);
       }
@@ -136,27 +156,28 @@ function App() {
     }
   }, [sceneReady]);
 
-  const startCountdownFlow = async () => {
-    if (starting.current) return;
-    starting.current = true;
-    rankedRound.current = null;
+  const startCountdownFlow = () => {
+    if (countdownIntervalRef.current) {
+      clearTimeout(countdownIntervalRef.current);
+      countdownIntervalRef.current = null;
+    }
+    roundSeq.current += 1;
     setRanking("unavailable");
+    setSubmittingScore(false);
     setIsNewBest(false);
     setShowLeaderboardFromStart(false);
     setSubmitError(null);
     setGameState("countdown");
     setCountdown(GAME_CONSTANTS.COUNTDOWN_DURATION);
 
-    const round = await startRankedRound();
-    rankedRound.current = round;
-    const startTime = round?.startTime ?? performance.now() + GAME_CONSTANTS.COUNTDOWN_DURATION * 1000;
+    const startTime =
+      performance.now() + GAME_CONSTANTS.COUNTDOWN_DURATION * 1000;
 
     function tick() {
       const remaining = startTime - performance.now();
       if (remaining <= 0) {
         countdownIntervalRef.current = null;
-        starting.current = false;
-        EventBus.emit("start-game", round);
+        EventBus.emit("start-game");
         return;
       }
       setCountdown(Math.ceil(remaining / 1000));
@@ -167,20 +188,25 @@ function App() {
   };
 
   const startGame = () => {
-    void startCountdownFlow();
+    startCountdownFlow();
   };
 
   const restartGame = () => {
     setScore(0);
     setTimer(getMatchDuration(window.location.search));
     EventBus.emit("restart-game");
-    void startCountdownFlow();
+    startCountdownFlow();
   };
 
   const backToMenu = () => {
-    rankedRound.current = null;
+    if (countdownIntervalRef.current) {
+      clearTimeout(countdownIntervalRef.current);
+      countdownIntervalRef.current = null;
+    }
+    roundSeq.current += 1;
     setScore(0);
     setTimer(getMatchDuration(window.location.search));
+    setSubmittingScore(false);
     setIsNewBest(false);
     setSubmitError(null);
     EventBus.emit("restart-game");
@@ -236,13 +262,38 @@ function App() {
     if (urlParams.get("autoplay") === "true") {
       setIsLoadingLeaderboard(true);
       setLeaderboardError(null);
-      await new Promise(resolve => setTimeout(resolve, 300));
+      await new Promise((resolve) => setTimeout(resolve, 300));
       setLeaderboardEntries([
-        { id: "1", name: "Roy ⚽", score: 18, timestamp: { seconds: Date.now()/1000 } },
-        { id: "2", name: "CatLover 🐾", score: 15, timestamp: { seconds: Date.now()/1000 - 3600 } },
-        { id: "3", name: "SoccerPro", score: 12, timestamp: { seconds: Date.now()/1000 - 7200 } },
-        { id: "4", name: "GK_Milo 🐈", score: 10, timestamp: { seconds: Date.now()/1000 - 10800 } },
-        { id: "5", name: "StrikerLeo", score: 8, timestamp: { seconds: Date.now()/1000 - 14400 } },
+        {
+          id: "1",
+          name: "Roy ⚽",
+          score: 18,
+          timestamp: { seconds: Date.now() / 1000 },
+        },
+        {
+          id: "2",
+          name: "CatLover 🐾",
+          score: 15,
+          timestamp: { seconds: Date.now() / 1000 - 3600 },
+        },
+        {
+          id: "3",
+          name: "SoccerPro",
+          score: 12,
+          timestamp: { seconds: Date.now() / 1000 - 7200 },
+        },
+        {
+          id: "4",
+          name: "GK_Milo 🐈",
+          score: 10,
+          timestamp: { seconds: Date.now() / 1000 - 10800 },
+        },
+        {
+          id: "5",
+          name: "StrikerLeo",
+          score: 8,
+          timestamp: { seconds: Date.now() / 1000 - 14400 },
+        },
       ]);
       setIsLoadingLeaderboard(false);
       return;
@@ -255,6 +306,7 @@ function App() {
     setIsLoadingLeaderboard(true);
     setLeaderboardError(null);
     try {
+      const { fetchLeaderboard } = await import("./leaderboard");
       const data = await fetchLeaderboard();
       setLeaderboardEntries(data);
     } catch (e: any) {
@@ -266,24 +318,35 @@ function App() {
   };
 
   const handleSubmitScore = async () => {
-    const round = rankedRound.current;
-    if (!round || !nickname.trim() || submittingScore) return;
+    const currentRound = roundSeq.current;
+    if (
+      ranking !== "qualified" ||
+      scoreSubmitted ||
+      !nickname.trim() ||
+      submittingScore
+    ) {
+      return;
+    }
     setSubmittingScore(true);
     setSubmitError(null);
     try {
-      const cleanName = nickname.trim().substring(0, 12);
+      const cleanName = nickname
+        .trim()
+        .substring(0, GAME_CONSTANTS.LEADERBOARD_MAX_NAME_LENGTH);
       writePreference("game-nickname", cleanName);
-      const verifiedScore = await round.submit(cleanName);
-      if (rankedRound.current !== round) return;
-      setScore(verifiedScore);
+      const { submitScore } = await import("./leaderboard");
+      const entryId = await submitScore(cleanName, score);
+      if (roundSeq.current !== currentRound) return;
+      setSubmittedEntryId(entryId);
       setScoreSubmitted(true);
       await loadLeaderboard();
-      if (rankedRound.current === round) setViewState("leaderboard");
+      if (roundSeq.current === currentRound) setViewState("leaderboard");
     } catch (e) {
+      if (roundSeq.current !== currentRound) return;
       console.error("Submission failed:", e);
-      if (rankedRound.current === round) setSubmitError(t("leaderboard.error"));
+      setSubmitError(t("leaderboard.error"));
     } finally {
-      setSubmittingScore(false);
+      if (roundSeq.current === currentRound) setSubmittingScore(false);
     }
   };
 
@@ -334,14 +397,19 @@ function App() {
       {/* Language Switcher */}
       {(gameState === "start" || gameState === "gameover") && (
         <div className="lang-toggle-container">
-          <div onClick={toggleLanguage} className="lang-toggle-pill">
+          <button
+            type="button"
+            onClick={toggleLanguage}
+            className="lang-toggle-pill"
+            aria-label="Toggle Language"
+          >
             <span className={`lang-item ${lang === "zh-TW" ? "active" : ""}`}>
               繁中
             </span>
             <span className={`lang-item ${lang === "en" ? "active" : ""}`}>
               EN
             </span>
-          </div>
+          </button>
         </div>
       )}
 
@@ -358,8 +426,11 @@ function App() {
             <div
               className={`hud-pill ${timer <= 5 ? "hud-pill-critical" : timer <= 10 ? "hud-pill-warning" : ""}`}
             >
-              <span className="hud-label">{t("hud.time")}</span> 00:
-              {timer.toString().padStart(2, "0")}
+              <span className="hud-label">{t("hud.time")}</span>{" "}
+              {Math.floor(timer / 60)
+                .toString()
+                .padStart(2, "0")}
+              :{(timer % 60).toString().padStart(2, "0")}
             </div>
           </div>
         )}
@@ -392,6 +463,7 @@ function App() {
             setNickname={setNickname}
             ranking={ranking}
             scoreSubmitted={scoreSubmitted}
+            submittedEntryId={submittedEntryId}
             submittingScore={submittingScore}
             handleSubmitScore={handleSubmitScore}
             loadLeaderboard={loadLeaderboard}

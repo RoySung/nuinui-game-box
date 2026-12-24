@@ -38,7 +38,7 @@
     "player": "Player",
     "score": "Score",
     "you": "YOU",
-    "checkingRound": "Checking ranked score…",
+    "checkingRound": "Checking leaderboard…",
     "unrankedRound": "This round is unranked.",
     "notQualified": "Not qualified for leaderboard",
     "loading": "Loading...",
@@ -47,7 +47,9 @@
     "nicknamePlaceholder": "Name (up to 12 chars)",
     "submitting": "SUBMITTING...",
     "qualificationRequired": "Enter name to submit your score!",
-    "notConfigured": "Leaderboard not configured (Check .env)"
+    "notConfigured": "Leaderboard not configured (Check .env)",
+    "empty": "No entries yet!",
+    "backToSummary": "Back"
   },
   "aboutMe": {
     "title": "Dev: Roy Sung",

@@ -1,37 +1,59 @@
-import { initializeApp, getApps, getApp, type FirebaseApp } from "firebase/app";
-import { initializeFirestore, Firestore } from "firebase/firestore";
+import { initializeApp, getApps, getApp } from "firebase/app";
+import { getAuth, signInAnonymously, type Auth } from "firebase/auth";
+import {
+  getFirestore,
+  initializeFirestore,
+  type Firestore,
+} from "firebase/firestore";
+import { firebaseConfig, isFirebaseConfigured } from "./firebase-config";
 
-const firebaseConfig = {
-  apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
-  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
-  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
-  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET,
-  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID,
-  appId: import.meta.env.VITE_FIREBASE_APP_ID,
-};
-
-export const isFirebaseConfigured = 
-  !!firebaseConfig.apiKey && 
-  firebaseConfig.apiKey !== "your_api_key_here" &&
-  !!firebaseConfig.projectId &&
-  firebaseConfig.projectId !== "your_project_id";
+export { isFirebaseConfigured };
 
 let db: Firestore | null = null;
-let firebaseApp: FirebaseApp | undefined;
+let auth: Auth | null = null;
+let pendingSignIn: Promise<string> | null = null;
 
 if (isFirebaseConfigured) {
   try {
-    const app = getApps().length === 0 ? initializeApp(firebaseConfig) : getApp();
+    const isNewApp = getApps().length === 0;
+    const app = isNewApp ? initializeApp(firebaseConfig) : getApp();
     // Use initializeFirestore with long polling to prevent WebSocket/WebChannel abort errors on proxies or extensions
-    db = initializeFirestore(app, {
-      experimentalAutoDetectLongPolling: true,
-    });
-    firebaseApp = app;
+    db = isNewApp
+      ? initializeFirestore(app, { experimentalAutoDetectLongPolling: true })
+      : getFirestore(app);
+    auth = getAuth(app);
   } catch (error) {
     console.error("Firebase initialization failed:", error);
   }
-} else {
-  console.warn("Firebase is not configured. Please configure environment variables in .env or .env.local.");
 }
 
-export { db, firebaseApp };
+export async function getCurrentUserUid(): Promise<string | null> {
+  if (!isFirebaseConfigured || !auth) {
+    return null;
+  }
+  await auth.authStateReady();
+  return auth.currentUser?.uid ?? null;
+}
+
+export async function ensureAnonymousAuth(): Promise<string> {
+  if (!isFirebaseConfigured || !auth) {
+    throw new Error("Firebase is not configured.");
+  }
+
+  await auth.authStateReady();
+  if (auth.currentUser) {
+    return auth.currentUser.uid;
+  }
+
+  if (!pendingSignIn) {
+    pendingSignIn = signInAnonymously(auth)
+      .then((credential) => credential.user.uid)
+      .finally(() => {
+        pendingSignIn = null;
+      });
+  }
+
+  return pendingSignIn;
+}
+
+export { db, auth };

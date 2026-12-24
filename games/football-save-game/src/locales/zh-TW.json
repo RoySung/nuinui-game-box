@@ -38,7 +38,7 @@
     "player": "玩家",
     "score": "分數",
     "you": "你",
-    "checkingRound": "正在驗證對局成績…",
+    "checkingRound": "正在檢查排行榜…",
     "unrankedRound": "本局未列入排行榜。",
     "notQualified": "分數未達排行榜門檻",
     "loading": "載入中...",
@@ -47,7 +47,9 @@
     "nicknamePlaceholder": "輸入名字 (最多 12 字)",
     "submitting": "送出中...",
     "qualificationRequired": "輸入名字以傳送分數！",
-    "notConfigured": "排行榜未啟用（請配置 .env）"
+    "notConfigured": "排行榜未啟用（請配置 .env）",
+    "empty": "目前還沒有紀錄！",
+    "backToSummary": "返回"
   },
   "aboutMe": {
     "title": "開發者：Roy Sung",

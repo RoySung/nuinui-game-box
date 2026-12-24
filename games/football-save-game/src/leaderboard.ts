@@ -1,19 +1,28 @@
 import {
   collection,
+  doc,
   getDocs,
   query,
   orderBy,
   limit,
+  serverTimestamp,
+  setDoc,
 } from "firebase/firestore";
-import { db, isFirebaseConfigured } from "./firebase";
+import {
+  db,
+  ensureAnonymousAuth,
+  getCurrentUserUid,
+  isFirebaseConfigured,
+} from "./firebase";
 import { GAME_CONSTANTS } from "./constants";
+import {
+  doesScoreQualifyForLeaderboard,
+  isValidLeaderboardScore,
+  prepareLeaderboardSubmission,
+  type LeaderboardEntry,
+} from "./leaderboard-validation";
 
-export interface LeaderboardEntry {
-  id?: string;
-  name: string;
-  score: number;
-  timestamp: any;
-}
+export type { LeaderboardEntry };
 
 const COLLECTION_NAME = GAME_CONSTANTS.LEADERBOARD_COLLECTION;
 /**
@@ -21,15 +30,17 @@ const COLLECTION_NAME = GAME_CONSTANTS.LEADERBOARD_COLLECTION;
  */
 export async function fetchLeaderboard(): Promise<LeaderboardEntry[]> {
   if (!isFirebaseConfigured || !db) {
-    throw new Error("Firebase is not configured. Please fill in your .env or .env.local file.");
+    throw new Error(
+      "Firebase is not configured. Please fill in your .env or .env.local file.",
+    );
   }
-  
+
   try {
     const q = query(
       collection(db, COLLECTION_NAME),
       orderBy("score", "desc"),
       orderBy("timestamp", "asc"),
-      limit(GAME_CONSTANTS.LEADERBOARD_LIMIT)
+      limit(GAME_CONSTANTS.LEADERBOARD_LIMIT),
     );
     const querySnapshot = await getDocs(q);
     const entries: LeaderboardEntry[] = [];
@@ -51,23 +62,39 @@ export async function fetchLeaderboard(): Promise<LeaderboardEntry[]> {
 }
 
 /**
- * Check if a score qualifies for the leaderboard (is in top 10)
+ * Check if a score qualifies for the leaderboard (is in top 10 and beats the user's own best entry)
  */
 export async function qualifiesForLeaderboard(score: number): Promise<boolean> {
-  if (!isFirebaseConfigured || !db) {
+  if (!isFirebaseConfigured || !db || !isValidLeaderboardScore(score)) {
     return false;
   }
 
-  try {
-    const entries = await fetchLeaderboard();
-    if (entries.length < GAME_CONSTANTS.LEADERBOARD_LIMIT) {
-      return true;
-    }
-    const lowestScore = entries[entries.length - 1].score;
-    return score > lowestScore;
-  } catch (error) {
-    console.error("Error checking qualification:", error);
-    // If query fails, default to false so we don't prompt name input for a failed db
-    return false;
+  const [entries, currentUid] = await Promise.all([
+    fetchLeaderboard(),
+    getCurrentUserUid(),
+  ]);
+
+  return doesScoreQualifyForLeaderboard(entries, score, currentUid);
+}
+
+/**
+ * Submit a score to the Firestore leaderboard under the anonymous user's UID
+ */
+export async function submitScore(
+  name: string,
+  score: number,
+): Promise<string> {
+  if (!isFirebaseConfigured || !db) {
+    throw new Error("Firebase is not configured.");
   }
+
+  const payload = prepareLeaderboardSubmission(name, score);
+  const uid = await ensureAnonymousAuth();
+
+  await setDoc(doc(db, COLLECTION_NAME, uid), {
+    ...payload,
+    timestamp: serverTimestamp(),
+  });
+
+  return uid;
 }

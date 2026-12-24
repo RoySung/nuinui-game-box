@@ -5,7 +5,7 @@ export const GAME_CONSTANTS = {
 
   // Spawn parameters
   BASE_SPAWN_DELAY: 1000, // ms (reduced from 2000 to increase pace)
-  SPAWN_MIN_DELAY_FACTOR: 0.6, // progress multiplier (1 - progress * 0.6 => min delay 800ms)
+  SPAWN_MIN_DELAY_FACTOR: 0.6, // progress multiplier (1 - progress * 0.6 => min delay 400ms)
   BALL_SPAWN_DELAY_OFFSET: 150, // ms, aligned with striker kick contact frame
 
   // Ball physics & scaling
@@ -53,6 +53,8 @@ export const GAME_CONSTANTS = {
   // Leaderboard settings
   LEADERBOARD_LIMIT: 10,
   LEADERBOARD_MAX_NAME_LENGTH: 12,
+  LEADERBOARD_MIN_SCORE: 1,
+  LEADERBOARD_MAX_SCORE: 100,
   LEADERBOARD_COLLECTION: "leaderboard",
 
   // Game Feedback thresholds

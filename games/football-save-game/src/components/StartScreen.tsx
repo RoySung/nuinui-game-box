@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { LeaderboardView } from "./LeaderboardView";
-import { type LeaderboardEntry } from "../leaderboard";
+import { type LeaderboardEntry } from "../leaderboard-validation";
 import { AboutMe } from "./AboutMe";
 
 interface StartScreenProps {

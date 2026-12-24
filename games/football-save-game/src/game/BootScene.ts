@@ -10,9 +10,9 @@ export class BootScene extends Scene {
   preload() {
     const v = APP_VERSION; // use package.json version to allow browser caching
     const base = import.meta.env.BASE_URL;
-    this.load.image("bg_stadium", `${base}assets/bg_stadium.png?v=${v}`);
+    this.load.image("bg_stadium", `${base}assets/bg_stadium.webp?v=${v}`);
     this.load.image("football", `${base}assets/football.png?v=${v}`);
-    this.load.image("clouds", `${base}assets/cloud-sprite.png?v=${v}`);
+    this.load.image("clouds", `${base}assets/cloud-sprite.webp?v=${v}`);
     this.load.spritesheet("goalkeeper", `${base}assets/goalkeeper_sheet.png?v=${v}`, {
       frameWidth: 512,
       frameHeight: 512,
@@ -21,7 +21,7 @@ export class BootScene extends Scene {
       frameWidth: 512,
       frameHeight: 512,
     });
-    this.load.audio("bg_music", `${base}music/bg.wav?v=${v}`);
+    this.load.audio("bg_music", `${base}music/bg.mp3?v=${v}`);
     this.load.audio("save_sound", `${base}music/save-1.mp3?v=${v}`);
   }
 

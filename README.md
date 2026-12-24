@@ -27,7 +27,7 @@ npm run dev --workspace nuinui-run
 npm run dev --workspace nuinui-run-3d
 ```
 
-如需啟用全球排行榜，可將 `games/football-save-game/.env.example` 複製為同一目錄下的 `.env.local`，填入 Firebase 設定，並依 [Football Save 部署說明](games/football-save-game/README.md#deploy-the-ranked-leaderboard) 部署 Functions、Firestore 規則與索引。沒有 Firebase 設定也能遊玩。
+如需啟用全球排行榜，可將 `games/football-save-game/.env.example` 複製為同一目錄下的 `.env.local`，填入 Firebase 設定，並依 [Football Save 部署說明](games/football-save-game/README.md#enable-anonymous-auth--deploy-firestore-rules-and-indexes) 部署 Firestore 規則與索引。沒有 Firebase 設定也能遊玩。
 
 在根目錄執行 `npm run lint` 檢查所有遊戲。`npm run build` 會將首頁和所有遊戲組裝到根目錄的 `dist/`，可直接部署到靜態主機。使用 `npm run preview` 預覽上一次的建置。
 
