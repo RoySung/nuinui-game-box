@@ -1,3 +1,39 @@
+const LANG_STORAGE_KEY = 'game-lang';
+const translations = {
+  'zh-TW': {
+    htmlLang: 'zh-Hant',
+    metaDescription: 'NuiNui 的小遊戲合集，從足球守門到海島跑酷。',
+    tagline: '從守門到海島跑酷，選一張卡帶就開玩。',
+    langSwitchLabel: '切換語言',
+    consoleLabel: 'NuiNui 掌機',
+    switchCartridgeLabel: '切換卡帶',
+    previousGameLabel: '上一款遊戲',
+    nextGameLabel: '下一款遊戲',
+    libraryHeading: '遊戲卡帶',
+    footballDescription: '看準時機撲球，守住球門。',
+    runDescription: '跳過水道和石頭，挑戰最遠距離。',
+    run3dDescription: '沿海岸換道、跳躍，收集鮪魚。',
+    keyboardTip: '用左右方向鍵切換，按 START 開始遊戲。',
+    startGameLabel: title => `START 開始遊玩 ${title}`,
+  },
+  en: {
+    htmlLang: 'en',
+    metaDescription: "NuiNui's mini-game collection, from football goalkeeping to island runs.",
+    tagline: 'From goalkeeping to island runs — pick a cartridge and play.',
+    langSwitchLabel: 'Switch language',
+    consoleLabel: 'NuiNui handheld console',
+    switchCartridgeLabel: 'Switch cartridge',
+    previousGameLabel: 'Previous game',
+    nextGameLabel: 'Next game',
+    libraryHeading: 'Game Cartridges',
+    footballDescription: 'Time your dives and defend the goal.',
+    runDescription: 'Leap over channels and rocks for the farthest run.',
+    run3dDescription: 'Switch lanes, jump along the coast, and collect tuna.',
+    keyboardTip: 'Use left and right arrow keys to switch, then press START to play.',
+    startGameLabel: title => `START playing ${title}`,
+  },
+};
+
 const screenImage = document.querySelector('#screen-image');
 const ditherCanvas = screenImage.querySelector('canvas');
 const ditherContext = ditherCanvas.getContext('2d');
@@ -8,6 +44,10 @@ const bezel = screen.closest('.bezel');
 const screenTitle = document.querySelector('#screen-title');
 const screenCount = document.querySelector('#screen-count');
 const start = document.querySelector('#start-game');
+const metaDescription = document.querySelector('meta[name="description"]');
+const i18nElements = [...document.querySelectorAll('[data-i18n]')];
+const i18nAriaElements = [...document.querySelectorAll('[data-i18n-aria-label]')];
+const langButtons = [...document.querySelectorAll('.lang-option[data-lang]')];
 const cartridgeList = document.querySelector('.cartridges');
 const cartridges = [...cartridgeList.querySelectorAll('.cartridge')];
 const cartridgeItems = cartridges.map(cartridge => cartridge.closest('li'));
@@ -44,6 +84,59 @@ let ditherThresholds;
 let pixelRanks;
 let ditherPixels;
 let launch;
+let currentLang = detectLanguage();
+
+function readSavedLanguage() {
+  try {
+    const saved = localStorage.getItem(LANG_STORAGE_KEY);
+    return saved === 'en' || saved === 'zh-TW' ? saved : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeSavedLanguage(lang) {
+  try {
+    localStorage.setItem(LANG_STORAGE_KEY, lang);
+  } catch {
+    // Ignore storage errors in restricted browsing contexts.
+  }
+}
+
+function detectLanguage() {
+  const saved = readSavedLanguage();
+  if (saved) return saved;
+  return navigator.language?.toLowerCase().startsWith('zh') ? 'zh-TW' : 'en';
+}
+
+function updateStartLabel() {
+  const title = cartridges[selected]?.querySelector('h3')?.textContent ?? '';
+  start.setAttribute('aria-label', translations[currentLang].startGameLabel(title));
+}
+
+function applyLanguage(lang, { persist = false } = {}) {
+  const normalized = lang === 'en' ? 'en' : 'zh-TW';
+  currentLang = normalized;
+  const copy = translations[normalized];
+
+  document.documentElement.lang = copy.htmlLang;
+  if (metaDescription) metaDescription.setAttribute('content', copy.metaDescription);
+
+  for (const element of i18nElements) {
+    const key = element.dataset.i18n;
+    if (key in copy) element.textContent = copy[key];
+  }
+  for (const element of i18nAriaElements) {
+    const key = element.dataset.i18nAriaLabel;
+    if (key in copy) element.setAttribute('aria-label', copy[key]);
+  }
+  for (const button of langButtons) {
+    button.setAttribute('aria-pressed', String(button.dataset.lang === normalized));
+  }
+
+  updateStartLabel();
+  if (persist) writeSavedLanguage(normalized);
+}
 
 function canAnimate() {
   return !reducedMotion.matches && typeof screen.animate === 'function';
@@ -202,7 +295,7 @@ function selectGame(index, { animate = false, updateUrl = true } = {}) {
   cartridge.setAttribute('aria-current', 'true');
   moveSelectedCartridge(animate);
   start.href = cartridge.href;
-  start.setAttribute('aria-label', `START 開始遊玩 ${cartridge.querySelector('h3').textContent}`);
+  updateStartLabel();
 
   if (updateUrl) {
     const url = new URL(window.location.href);
@@ -291,6 +384,12 @@ for (const button of stepButtons) {
   });
 }
 
+for (const button of langButtons) {
+  button.addEventListener('click', () => {
+    applyLanguage(button.dataset.lang, { persist: true });
+  });
+}
+
 for (const link of [start, ...cartridges]) link.addEventListener('click', playGame);
 
 document.addEventListener('keydown', event => {
@@ -317,6 +416,7 @@ reducedMotion.addEventListener('change', () => {
 });
 
 window.addEventListener('pageshow', () => {
+  applyLanguage(detectLanguage());
   stopCartridgeAnimations();
   finishSelection();
   launch?.cancel();
@@ -327,4 +427,5 @@ window.addEventListener('pageshow', () => {
 const requestedGame = new URLSearchParams(window.location.search).get('game');
 const initialSelection = cartridges.findIndex(cartridge => cartridge.dataset.game === requestedGame);
 selectGame(Math.max(0, initialSelection), { updateUrl: false });
+applyLanguage(currentLang);
 document.querySelector('#keyboard-tip').hidden = false;

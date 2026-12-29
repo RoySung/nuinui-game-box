@@ -63,11 +63,9 @@ VITE_FIREBASE_APP_ID=YOUR_APP_ID
 
 #### Enable Anonymous Auth & Deploy Firestore rules and indexes
 
-In the Firebase Console, enable **Authentication → Sign-in method → Anonymous** so players can submit scores without signing up.
+Follow the [Game Box Firestore deployment guide](../../README.md#firestore-排行榜部署) to enable Anonymous Auth and deploy the rules and indexes for all three games from the repository root.
 
-From this workspace, run `firebase deploy --project <project-id> --only firestore:rules,firestore:indexes` with the Firebase CLI. Wait for the composite index to finish building before enabling the feature. For a shared Firebase project, merge the `leaderboard` collection rules and index into that project's existing configuration before deploying.
-
-The rules allow public reads and authenticated per-user (`leaderboard/{uid}`) writes (1–12 character name, integer score between 1 and 100, and server timestamp; updates require a strictly higher score) while blocking deletes. Demo mode (`?autoplay=true`) and custom-duration games (`?duration=...`) remain local-only.
+Public leaderboard queries must specify a limit of 1 to 10 entries. A signed-in player can submit a 1–12 character name and an integer score between 1 and 100 to `leaderboard/{uid}` with a server timestamp. Updates require a strictly higher score. Demo mode (`?autoplay=true`) and custom-duration games (`?duration=...`) remain local-only.
 
 ### 3. Run Development Server
 

@@ -51,13 +51,37 @@
     <button id="start" class="opening-start" type="button" aria-describedby="opening-tip">
       Run <span class="opening-arrow" aria-hidden="true"></span>
     </button>
+    <button id="opening-leaderboard" class="opening-leaderboard" type="button" hidden>Leaderboard</button>
     <p id="opening-tip" class="opening-tip">Tap / Space to jump</p>
   </section>
   <section id="card" class="card" aria-labelledby="title" hidden>
     <h2 id="title">Paused</h2>
     <p id="message" aria-live="polite" hidden></p>
-    <button type="button" id="action">Resume</button>
+    <div id="card-leaderboard" class="card-leaderboard" hidden>
+      <p class="card-leaderboard-heading">Top 10! Save your score</p>
+      <form id="card-leaderboard-form" class="card-leaderboard-form">
+        <input id="card-leaderboard-name" type="text" maxlength="12" autocomplete="nickname" placeholder="Your name" aria-label="Your name">
+        <button id="card-leaderboard-submit" type="submit">Submit</button>
+      </form>
+      <p id="card-leaderboard-feedback" class="card-leaderboard-feedback" role="status" hidden></p>
+      <button id="card-leaderboard-view" class="card-leaderboard-view" type="button" hidden>View Leaderboard</button>
+    </div>
+    <div class="card-actions">
+      <button type="button" id="action">Resume</button>
+      <button type="button" id="home" class="card-home" hidden>Home</button>
+    </div>
   </section>
 </main>
+<dialog id="leaderboard-dialog" class="leaderboard-dialog" aria-labelledby="leaderboard-title">
+  <div class="leaderboard-panel">
+    <div class="leaderboard-header">
+      <h2 id="leaderboard-title">Top 10</h2>
+      <button id="leaderboard-close" class="leaderboard-close" type="button" aria-label="Close">×</button>
+    </div>
+    <p id="leaderboard-status" class="leaderboard-status" role="status">Loading leaderboard…</p>
+    <ol id="leaderboard-list" class="leaderboard-list" hidden></ol>
+    <button id="leaderboard-retry" class="leaderboard-retry" type="button" hidden>Retry</button>
+  </div>
+</dialog>
 </body>
 </html>

@@ -1,5 +1,6 @@
 import { drawTreat, drawCrate, drawPowerTrail, drawPowerBurst, drawSpeedLines, powerFeedback } from './power-art.js';
 import { createFrameLoop } from './frame-loop.js';
+import { createRunLeaderboardUI } from './leaderboard-ui.js';
 import { motionDuration, runningPhase, paintIdleKitten, paintMovingKitten, paintPoweredKitten, paintImpact } from './kitten-motion.js';
 import { isIslandLand } from './island-layout.js';
 import { drawIslandPiece } from './island-sections.js';
@@ -15,6 +16,7 @@ const powerHud = element('power');
 const powerBar = element('power-fill');
 powerBar.max = powerDuration;
 const powerTime = element('power-time');
+const leaderboardUi = createRunLeaderboardUI();
 const bestText = element('best');
 const soundButton = element('sound');
 const music = element('music');
@@ -25,6 +27,7 @@ const opening = element('opening');
 const startButton = element('start');
 const card = element('card');
 const actionButton = element('action');
+const homeButton = element('home');
 const title = element('title');
 const message = element('message');
 const artwork = {};
@@ -76,6 +79,11 @@ function resize() {
 function setScore() {
   distanceText.textContent = String(run.meters).padStart(4, '0');
   bestText.textContent = String(Math.max(best, run.meters));
+}
+function syncOpeningRecord() {
+  element('opening-first').hidden = best > 0;
+  element('opening-record').hidden = best === 0;
+  element('opening-best').textContent = String(best);
 }
 
 function playTone(notes) {
@@ -133,6 +141,7 @@ function showState() {
   opening.inert = !ready;
   hud.setAttribute('aria-hidden', String(ready));
   card.hidden = ready || phase === 'running';
+  homeButton.hidden = phase !== 'over';
   pauseButton.hidden = phase !== 'running' && phase !== 'paused';
   pauseButton.setAttribute('aria-label', phase === 'paused' ? 'Resume' : 'Pause');
   if (phase === 'paused') {
@@ -165,6 +174,7 @@ function finish(reason) {
   message.hidden = false;
   actionButton.textContent = 'Retry';
   card.hidden = true;
+  if (fixedSeed === null) leaderboardUi.checkRun(run.meters);
   playTone([[294, 0, .19], [220, .08, .22]]);
 }
 function primary() {
@@ -174,6 +184,7 @@ function primary() {
       if (performance.now() < retryAt) return;
       reset();
     }
+    leaderboardUi.resetRun();
     // The opening is already showing the first run's world and starting position.
     startButton.blur();
     leftover = 0;
@@ -187,6 +198,19 @@ function primary() {
   } else {
     queueJump(run);
   }
+}
+function returnHome() {
+  if (phase !== 'over') return;
+  leaderboardUi.resetRun();
+  reset();
+  leftover = 0;
+  idleTime = 0;
+  phase = 'ready';
+  actionButton.blur();
+  homeButton.blur();
+  syncOpeningRecord();
+  showState();
+  startButton.focus({ preventScroll: true });
 }
 function togglePause() {
   if (phase === 'running') {
@@ -207,6 +231,7 @@ function syncSound() {
 }
 startButton.addEventListener('click', primary);
 actionButton.addEventListener('click', primary);
+homeButton.addEventListener('click', returnHome);
 pauseButton.addEventListener('click', togglePause);
 soundButton.addEventListener('click', () => {
   if (sound && musicNeedsGesture) {
@@ -223,10 +248,13 @@ document.addEventListener('click', event => {
   if (event.isTrusted && musicNeedsGesture && !soundButton.contains(event.target)) syncMusic();
 });
 game.addEventListener('pointerdown', (event) => {
-  if (!event.isPrimary || event.button !== 0 || event.target.closest('button')) return;
+  if (!event.isPrimary || event.button !== 0 || event.target.closest('button, input, form, a, .card-leaderboard')) return;
+  if (leaderboardUi.isBlockingInput(event.target)) return;
+  if (phase === 'over' && leaderboardUi.isBlockingRestart()) return;
   primary();
 });
 document.addEventListener('keydown', (event) => {
+  if (leaderboardUi.isBlockingInput(event.target)) return;
   if (event.code === 'Escape' && !event.repeat) togglePause();
   if (!['Space', 'ArrowUp'].includes(event.code)) return;
   if (event.code === 'Space' && event.target instanceof HTMLButtonElement) return;
@@ -493,9 +521,7 @@ const loop = createFrameLoop({
 });
 reducedMotion.addEventListener('change', () => loop.invalidate());
 reset();
-element('opening-first').hidden = best > 0;
-element('opening-record').hidden = best === 0;
-element('opening-best').textContent = String(best);
+syncOpeningRecord();
 syncSound();
 showState();
 resize();

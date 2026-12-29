@@ -11,14 +11,19 @@
     <script type="module" src="./portal.js"></script>
   </head>
   <body>
+    <div class="lang-switch" role="group" data-i18n-aria-label="langSwitchLabel" aria-label="切換語言">
+      <button type="button" class="lang-option" data-lang="zh-TW" lang="zh-Hant" aria-pressed="true">繁中</button>
+      <button type="button" class="lang-option" data-lang="en" lang="en" aria-pressed="false">EN</button>
+    </div>
+
     <main class="showroom">
       <header class="heading">
         <h1>NuiNui <span>Game Box</span></h1>
-        <p>從守門到海島跑酷，選一張卡帶就開玩。</p>
+        <p data-i18n="tagline">從守門到海島跑酷，選一張卡帶就開玩。</p>
       </header>
 
       <div class="workbench">
-        <section class="console" aria-label="NuiNui 掌機">
+        <section class="console" data-i18n-aria-label="consoleLabel" aria-label="NuiNui 掌機">
           <div class="console-top" aria-hidden="true">
             <div class="console-brand">
               <img src="./games/nuinui-run/kitten.webp" width="230" height="205" alt="">
@@ -43,10 +48,10 @@
           </div>
 
           <div class="control-deck">
-            <div class="directions" role="group" aria-label="切換卡帶">
+            <div class="directions" role="group" data-i18n-aria-label="switchCartridgeLabel" aria-label="切換卡帶">
               <div class="select-bar">
-                <button type="button" data-step="-1" class="previous" aria-label="上一款遊戲" disabled></button>
-                <button type="button" data-step="1" class="next" aria-label="下一款遊戲" disabled></button>
+                <button type="button" data-step="-1" class="previous" data-i18n-aria-label="previousGameLabel" aria-label="上一款遊戲" disabled></button>
+                <button type="button" data-step="1" class="next" data-i18n-aria-label="nextGameLabel" aria-label="下一款遊戲" disabled></button>
               </div>
               <span class="control-label" aria-hidden="true">SELECT</span>
             </div>
@@ -64,7 +69,7 @@
 
         <section class="library" id="games" aria-labelledby="games-title">
           <div class="library-heading">
-            <h2 id="games-title">遊戲卡帶</h2>
+            <h2 id="games-title" data-i18n="libraryHeading">遊戲卡帶</h2>
           </div>
           <ul class="cartridges">
             <li>
@@ -75,7 +80,7 @@
                   </div>
                   <div class="cartridge-copy">
                     <h3 id="football-title" lang="en">Football Save</h3>
-                    <p id="football-description">看準時機撲球，守住球門。</p>
+                    <p id="football-description" data-i18n="footballDescription">看準時機撲球，守住球門。</p>
                   </div>
                   <span class="cartridge-play" aria-hidden="true"><span class="play-icon"></span></span>
                 </div>
@@ -93,7 +98,7 @@
                   </div>
                   <div class="cartridge-copy">
                     <h3 id="run-title" lang="en">NuiNui Run</h3>
-                    <p id="run-description">跳過水道和石頭，挑戰最遠距離。</p>
+                    <p id="run-description" data-i18n="runDescription">跳過水道和石頭，挑戰最遠距離。</p>
                   </div>
                   <span class="cartridge-play" aria-hidden="true"><span class="play-icon"></span></span>
                 </div>
@@ -108,7 +113,7 @@
                   </div>
                   <div class="cartridge-copy">
                     <h3 id="run-3d-title" lang="en">NuiNui Run 3D</h3>
-                    <p id="run-3d-description">沿海岸換道、跳躍，收集鮪魚。</p>
+                    <p id="run-3d-description" data-i18n="run3dDescription">沿海岸換道、跳躍，收集鮪魚。</p>
                   </div>
                   <span class="cartridge-play" aria-hidden="true"><span class="play-icon"></span></span>
                 </div>
@@ -116,7 +121,7 @@
               </a>
             </li>
           </ul>
-          <p id="keyboard-tip" class="keyboard-tip" hidden>用左右方向鍵切換，按 START 開始遊戲。</p>
+          <p id="keyboard-tip" class="keyboard-tip" data-i18n="keyboardTip" hidden>用左右方向鍵切換，按 START 開始遊戲。</p>
         </section>
       </div>
     </main>

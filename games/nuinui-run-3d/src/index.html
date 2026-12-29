@@ -16,16 +16,20 @@
 <body>
 <main class="game is-opening is-loading" id="game" aria-label="NuiNui Run 3D">
   <!-- game-box-home -->
-  <canvas id="scene" aria-label="海島跑酷畫面"></canvas>
+  <canvas id="scene" data-i18n-aria-label="sceneLabel" aria-label="海島跑酷畫面"></canvas>
   <canvas class="power-effects" id="power-effects" aria-hidden="true"></canvas>
   <div class="hud" id="hud" inert>
-    <div class="meters" aria-label="遊戲進度">
+    <div class="meters" data-i18n-aria-label="metersLabel" aria-label="遊戲進度">
       <span class="counter"><strong id="distance">0</strong><small> m</small></span>
-      <span class="counter fish-counter"><img class="fish-icon" src="./hud-tuna.webp" alt=""><strong id="fish">0</strong><span class="sr-only">尾鮪魚在手上</span></span>
+      <span class="counter fish-counter"><img class="fish-icon" src="./hud-tuna.webp" alt=""><strong id="fish">0</strong><span class="sr-only" data-i18n="fishHeldUnit">尾鮪魚在手上</span></span>
     </div>
     <div class="utility">
+      <div class="lang-switch" id="lang-switch" role="group" data-i18n-aria-label="langSwitchLabel" aria-label="切換語言">
+        <button type="button" class="lang-option" data-lang="zh-TW" lang="zh-Hant" aria-pressed="true">繁中</button>
+        <button type="button" class="lang-option" data-lang="en" lang="en" aria-pressed="false">EN</button>
+      </div>
       <button id="sound" class="icon-button" type="button" aria-label="開啟背景音樂與音效" aria-pressed="false"></button>
-      <button id="pause" class="icon-button" type="button" aria-label="暫停" disabled><span class="pause-icon" aria-hidden="true"></span></button>
+      <button id="pause" class="icon-button" type="button" data-i18n-aria-label="pauseLabel" aria-label="暫停" disabled><span class="pause-icon" aria-hidden="true"></span></button>
     </div>
   </div>
   <div class="fish-loss" id="fish-loss" role="status" hidden></div>
@@ -36,7 +40,7 @@
       <ellipse cx="14.5" cy="5.8" rx="2.3" ry="2.9"/>
       <ellipse cx="19" cy="9.2" rx="2.2" ry="2.8" transform="rotate(24 19 9.2)"/>
       <path d="M12 12.4c-2.1-1.4-4.2.4-5.6 2.2C3.4 18.3 5 22 8.2 21.5c2-.3 2.4-1 3.8-1s1.8.7 3.8 1c3.2.5 4.8-3.2 1.8-6.9-1.4-1.8-3.5-3.6-5.6-2.2Z"/>
-    </svg><span id="boost-label" role="status">無敵衝刺</span><progress id="boost-time" value="0" max="6" aria-label="肉泥變身剩餘時間"></progress>
+    </svg><span id="boost-label" role="status" data-i18n="boostActive">無敵衝刺</span><progress id="boost-time" value="0" max="6" data-i18n-aria-label="boostTimeLabel" aria-label="肉泥變身剩餘時間"></progress>
   </div>
   <section class="opening" id="opening" aria-labelledby="opening-title" inert>
     <div class="opening-foreground" aria-hidden="true">
@@ -111,7 +115,10 @@
         <button id="start" class="opening-start" type="button" aria-describedby="opening-controls" disabled><span lang="en">TAP TO START</span></button>
         <img class="opening-button-paw" src="./opening-button-paw.webp" width="144" height="131" alt="">
       </div>
-      <p class="sr-only" id="opening-controls">左右換道、上滑跳躍、下滑蹲低。也可使用方向鍵。</p>
+      <div class="opening-leaderboard-wrap" id="opening-leaderboard-wrap" hidden>
+        <button id="opening-leaderboard" class="opening-leaderboard" type="button" data-i18n="openingLeaderboard">排行榜</button>
+      </div>
+      <p class="sr-only" id="opening-controls" data-i18n="openingControls">左右換道、上滑跳躍、下滑蹲低。也可使用方向鍵。</p>
     </div>
   </section>
   <div class="panel-shell" id="panel-shell" hidden>
@@ -146,25 +153,49 @@
       <p id="message"></p>
       <p class="result-hint" id="result-hint" hidden><span id="hint-direction" aria-hidden="true"></span><span id="hint-text"></span></p>
       <dl class="result-stats" id="result-stats" hidden>
-        <div><dt><img class="result-stat-icon" src="./result-distance.svg" alt="" width="32" height="32">距離</dt><dd><span id="result-distance">0</span><small> m</small></dd></div>
-        <div><dt><img class="result-stat-icon" src="./hud-tuna.webp" alt="" width="32" height="32">累計鮪魚</dt><dd><span id="result-fish">0</span><small> 尾</small></dd></div>
-        <div><dt><img class="result-stat-icon" src="./result-record.svg" alt="" width="32" height="32">最遠紀錄</dt><dd><span id="result-best">0</span><small> m</small></dd></div>
+        <div><dt><img class="result-stat-icon" src="./result-distance.svg" alt="" width="32" height="32"><span data-i18n="statDistance">距離</span></dt><dd><span id="result-distance">0</span><small> m</small></dd></div>
+        <div><dt><img class="result-stat-icon" src="./hud-tuna.webp" alt="" width="32" height="32"><span data-i18n="statFish">累計鮪魚</span></dt><dd><span id="result-fish">0</span><small data-i18n="fishUnit"> 尾</small></dd></div>
+        <div><dt><img class="result-stat-icon" src="./result-record.svg" alt="" width="32" height="32"><span data-i18n="statBest">最遠紀錄</span></dt><dd><span id="result-best">0</span><small> m</small></dd></div>
       </dl>
-      <button id="primary" type="button" disabled><span id="primary-label">繼續跑</span><img src="./opening-button-paw.webp" alt="" width="24" height="22"></button>
+      <p class="result-score-line" id="result-score-line" hidden><span data-i18n="resultScoreLabel">綜合分數</span> <strong id="result-score">0</strong><small data-i18n="scoreUnit"> 分</small></p>
+      <div class="panel-leaderboard" id="panel-leaderboard" hidden>
+        <p class="panel-leaderboard-heading" data-i18n="leaderboardHeading">打進 Top 10！輸入暱稱登錄排行榜</p>
+        <form class="panel-leaderboard-form" id="panel-leaderboard-form">
+          <input id="panel-leaderboard-name" type="text" maxlength="12" autocomplete="nickname" placeholder="輸入暱稱" data-i18n-placeholder="nicknamePlaceholder" aria-label="玩家暱稱" data-i18n-aria-label="nicknameLabel">
+          <button id="panel-leaderboard-submit" type="submit" data-i18n="submitScore">登錄分數</button>
+        </form>
+        <p class="panel-leaderboard-feedback" id="panel-leaderboard-feedback" role="status" hidden></p>
+        <button id="panel-leaderboard-view" class="panel-leaderboard-view" type="button" data-i18n="viewLeaderboard" hidden>查看排行榜</button>
+      </div>
+      <div class="panel-actions">
+        <button id="primary" type="button" disabled><span id="primary-label" data-i18n="resumeButton">繼續跑</span><img src="./opening-button-paw.webp" alt="" width="24" height="22"></button>
+        <button id="back-home" class="panel-secondary" type="button" data-i18n="backHomeButton" hidden>回首頁</button>
+      </div>
     </section>
   </div>
-  <section class="loading" id="loading" aria-label="載入遊戲">
+  <section class="loading" id="loading" data-i18n-aria-label="loadingRegionLabel" aria-label="載入遊戲">
     <div class="loading-controls">
-      <p id="loading-status" role="status">正在準備海島跑道…</p>
+      <p id="loading-status" role="status" data-i18n="loadingPreparing">正在準備海島跑道…</p>
       <div class="loading-meter" id="loading-meter">
-        <progress class="sr-only" id="loading-progress" aria-label="載入進度" max="12" value="0"></progress>
+        <progress class="sr-only" id="loading-progress" data-i18n-aria-label="loadingProgressLabel" aria-label="載入進度" max="12" value="0"></progress>
         <output id="loading-percent" aria-hidden="true">0%</output>
         <div class="loading-track" aria-hidden="true"><span class="loading-fill"></span></div>
       </div>
-      <button class="loading-retry" id="loading-retry" type="button" hidden>重新載入</button>
+      <button class="loading-retry" id="loading-retry" type="button" data-i18n="loadingRetry" hidden>重新載入</button>
     </div>
   </section>
 </main>
+<dialog id="leaderboard-dialog" class="leaderboard-dialog" aria-labelledby="leaderboard-title">
+  <div class="leaderboard-panel">
+    <div class="leaderboard-header">
+      <h2 id="leaderboard-title" data-i18n="leaderboardTitle">海島排行榜 Top 10</h2>
+      <button id="leaderboard-close" class="leaderboard-close" type="button" data-i18n-aria-label="closeLabel" aria-label="關閉">×</button>
+    </div>
+    <p id="leaderboard-status" class="leaderboard-status" role="status" data-i18n="leaderboardLoading">正在讀取排行榜…</p>
+    <ol id="leaderboard-list" class="leaderboard-list" hidden></ol>
+    <button id="leaderboard-retry" class="leaderboard-retry" type="button" data-i18n="leaderboardRetry" hidden>重試</button>
+  </div>
+</dialog>
 <script type="module" src="./boot.mjs"></script>
 </body>
 </html>

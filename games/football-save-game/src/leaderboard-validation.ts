@@ -1,4 +1,11 @@
-import { GAME_CONSTANTS } from "./constants.ts";
+import {
+  doesScoreQualifyForLeaderboard as sharedDoesScoreQualify,
+  isValidLeaderboardScore as sharedIsValidScore,
+  prepareLeaderboardSubmission as sharedPrepareSubmission,
+  sanitizeLeaderboardName as sharedSanitizeName,
+} from "../../../shared/leaderboard/validation.js";
+
+const GAME_ID = "football-save-game" as const;
 
 export interface LeaderboardEntry {
   id?: string;
@@ -13,31 +20,19 @@ export interface ScoreEntryLike {
 }
 
 export function sanitizeLeaderboardName(name: string): string {
-  return name.trim().slice(0, GAME_CONSTANTS.LEADERBOARD_MAX_NAME_LENGTH);
+  return sharedSanitizeName(name);
 }
 
 export function isValidLeaderboardScore(score: number): boolean {
-  return (
-    Number.isInteger(score) &&
-    score >= GAME_CONSTANTS.LEADERBOARD_MIN_SCORE &&
-    score <= GAME_CONSTANTS.LEADERBOARD_MAX_SCORE
-  );
+  return sharedIsValidScore(GAME_ID, score);
 }
 
 export function prepareLeaderboardSubmission(
   name: string,
   score: number,
 ): { name: string; score: number } {
-  const cleanName = sanitizeLeaderboardName(name);
-  if (!cleanName) {
-    throw new Error("Player name is required.");
-  }
-  if (!isValidLeaderboardScore(score)) {
-    throw new Error(
-      `Score must be an integer between ${GAME_CONSTANTS.LEADERBOARD_MIN_SCORE} and ${GAME_CONSTANTS.LEADERBOARD_MAX_SCORE}.`,
-    );
-  }
-  return { name: cleanName, score };
+  const payload = sharedPrepareSubmission(GAME_ID, { name, score });
+  return { name: payload.name, score: payload.score };
 }
 
 export function doesScoreQualifyForLeaderboard(
@@ -45,21 +40,5 @@ export function doesScoreQualifyForLeaderboard(
   score: number,
   currentUid?: string | null,
 ): boolean {
-  if (!isValidLeaderboardScore(score)) {
-    return false;
-  }
-
-  if (currentUid) {
-    const existingEntry = entries.find((entry) => entry.id === currentUid);
-    if (existingEntry && score <= existingEntry.score) {
-      return false;
-    }
-  }
-
-  if (entries.length < GAME_CONSTANTS.LEADERBOARD_LIMIT) {
-    return true;
-  }
-
-  const lowestScore = entries[entries.length - 1].score;
-  return score > lowestScore;
+  return sharedDoesScoreQualify(GAME_ID, entries, score, currentUid);
 }

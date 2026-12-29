@@ -8,7 +8,11 @@
     "dev": "npm run build && vite preview --port 5173",
     "build": "npm run build --workspaces && node scripts/build-portal.mjs",
     "preview": "vite preview",
+    "test": "node --test shared/leaderboard/*.test.js && npm run test --workspaces",
     "lint": "npm run lint --workspaces"
+  },
+  "dependencies": {
+    "firebase": "^12.19.0"
   },
   "devDependencies": {
     "vite": "^8.4.1"

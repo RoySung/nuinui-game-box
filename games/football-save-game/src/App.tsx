@@ -41,7 +41,11 @@ function App() {
   const [logoClickCount, setLogoClickCount] = useState(0);
   const logoTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [nickname, setNickname] = useState(() => {
-    return readPreference("game-nickname") || "";
+    return (
+      readPreference("nuinui-player-name") ||
+      readPreference("game-nickname") ||
+      ""
+    );
   });
   const [leaderboardEntries, setLeaderboardEntries] = useState<
     LeaderboardEntry[]
@@ -333,6 +337,7 @@ function App() {
       const cleanName = nickname
         .trim()
         .substring(0, GAME_CONSTANTS.LEADERBOARD_MAX_NAME_LENGTH);
+      writePreference("nuinui-player-name", cleanName);
       writePreference("game-nickname", cleanName);
       const { submitScore } = await import("./leaderboard");
       const entryId = await submitScore(cleanName, score);

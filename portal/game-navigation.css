@@ -92,7 +92,15 @@ body[data-game-box="nuinui-run-3d"] .hud {
 }
 
 @media (max-width: 420px) {
-  body[data-game-box="nuinui-run-3d"] .utility {
+  body[data-game-box="nuinui-run-3d"] .game:not(.is-opening, .is-ended) .utility {
+    position: absolute;
+    top: 3.15rem;
+    right: 0;
+  }
+}
+
+@media (max-width: 500px) {
+  body[data-game-box="nuinui-run-3d"] .game:not(.is-opening, .is-ended) .utility:has(#lang-switch:not([hidden])) {
     position: absolute;
     top: 3.15rem;
     right: 0;

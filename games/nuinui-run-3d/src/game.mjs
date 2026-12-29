@@ -4,24 +4,38 @@ import {boostMix,boostStage} from './boost-audio.mjs';
 import {coastEffects} from './coast-effects.mjs';
 import {coastAmbience} from './coast-ambience.mjs';
 import {course,FINISH} from './coast-course.mjs';
+import {createRun3dLeaderboardUI} from './leaderboard-ui.mjs';
 import {frameLoop} from './frame-loop.mjs';
 import {coastCanvas} from './coast-canvas.mjs';
 import {loadOpeningAssets} from './opening-assets.mjs';
 import {powerEffects} from './power-effects.mjs';
 import {ENTRY_APEX,ENTRY_SECONDS,RESTART_SECONDS,entryJump,restartJump} from './entry-jump.mjs';
 import {tailScrollPosition} from './opening-framing.mjs';
+import {applyDocumentTranslations,detectLanguage,getCopy,onLanguageChange,setLanguage} from './i18n.mjs';
 
 const OPENING_REVEAL_MS=1240;
 const HAPTIC_PATTERNS = {tuna:16,treat:[20,35,26],spill:35,crash:52};
-const ui = Object.fromEntries(['game','scene','hud','distance','fish','fish-loss','sound','pause','power-effects','boost','boost-label','boost-time','panel','panel-shell','result-cat','title','message','result-hint','hint-direction','hint-text','result-stats','result-distance','result-fish','result-best','primary-label','opening','start','primary','loading','loading-status','loading-progress','loading-percent'].map(id=>[id,document.getElementById(id)]));
+const ui = Object.fromEntries(['game','scene','hud','distance','fish','fish-loss','lang-switch','sound','pause','power-effects','boost','boost-label','boost-time','panel','panel-shell','result-cat','title','message','result-hint','hint-direction','hint-text','result-stats','result-distance','result-fish','result-best','result-score-line','result-score','primary-label','opening','start','primary','back-home','loading','loading-status','loading-progress','loading-percent'].map(id=>[id,document.getElementById(id)]));
+const langButtons = [...document.querySelectorAll('.lang-option[data-lang]')];
+applyDocumentTranslations();
+for (const button of langButtons) {
+  button.addEventListener('click',()=>{
+    setLanguage(button.dataset.lang,{persist:true});
+  });
+}
+window.addEventListener('pageshow',()=>{
+  setLanguage(detectLanguage());
+});
+const leaderboardUi = createRun3dLeaderboardUI();
 const speaker = '<path d="M4 9h4l5-4v14l-5-4H4z"/>';
 const volume = '<path d="M16 8q4 4 0 8m3-11q6 7 0 14"/>';
 const muted = '<path d="m17 10 4 4m0-4-4 4"/>';
 let audio, ambience, music, boostMusic, actionEffects, sound = false;
 let syncAudio=()=>{};
 function showSound() {
+  const copy = getCopy();
   ui.sound.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">'+speaker+(sound?volume:muted)+'</svg>';
-  ui.sound.setAttribute('aria-label',sound?'關閉背景音樂與音效':'開啟背景音樂與音效');
+  ui.sound.setAttribute('aria-label',sound?copy.soundOnLabel:copy.soundOffLabel);
   ui.sound.setAttribute('aria-pressed',String(sound));
 }
 showSound();
@@ -99,8 +113,10 @@ async function launch() {
     ui.loading.style.setProperty('--loading-fill',percent+'%');
     ui.loading.style.setProperty('--tail-position',tailScrollPosition(completed,total)+'%');
   }
+  let loadingKey='loadingPreparing';
   const assets=await loadOpeningAssets(ui.opening.querySelectorAll('.opening-leaves'),updateLoading);
-  ui['loading-status'].textContent='正在繪製開場…';
+  loadingKey='loadingDrawing';
+  ui['loading-status'].textContent=getCopy().loadingDrawing;
   const {view,webgl} = await mountScene(assets);
   if (!view) throw new Error('Unable to start the game renderer');
 
@@ -115,6 +131,7 @@ async function launch() {
   let entryApex=ENTRY_APEX;
   let entryStart=0;
   let restartEntry=false, restartHeight=.65;
+  let lastSpillLost=0;
   const loop = frameLoop(frame);
   function resizeScene() {
     const {width,height}=ui.game.getBoundingClientRect();
@@ -142,7 +159,8 @@ async function launch() {
     if (run.power > 0) {
       ui['boost-time'].value = run.power;
       const ending=run.power<POWER_WARNING_SECONDS;
-      const label=ending?'無敵即將結束':'無敵衝刺';
+      const copy=getCopy();
+      const label=ending?copy.boostEnding:copy.boostActive;
       if(ui['boost-label'].textContent!==label) ui['boost-label'].textContent=label;
       if(ui.boost.dataset.ending!==String(ending)) ui.boost.dataset.ending=String(ending);
     }
@@ -160,6 +178,36 @@ async function launch() {
     ambience?.(run.distance,now,audible);
   };
 
+  function renderPanel() {
+    const copy=getCopy();
+    if (state==='paused') {
+      ui.title.textContent=copy.pauseTitle;
+      ui.message.textContent=copy.pauseMessage;
+      ui['primary-label'].textContent=copy.resumeButton;
+      return;
+    }
+    if (state!=='ended') return;
+    const won=run.result==='finish';
+    const obstacleMeta=reasons[run.result];
+    const obstacleCopy=copy.obstacles[run.result];
+    ui.title.textContent=won?copy.winTitle:copy.loseTitle;
+    ui.message.textContent=won?copy.winMessage:obstacleCopy?.reason ?? obstacleMeta?.reason ?? copy.loseFallbackMessage;
+    ui['hint-direction'].textContent=obstacleMeta?.direction ?? '';
+    ui['hint-text'].textContent=obstacleCopy?.hint ?? obstacleMeta?.hint ?? '';
+    ui['result-hint'].hidden=!obstacleMeta;
+    ui['primary-label'].textContent=copy.restartButton;
+  }
+
+  onLanguageChange((_,copy)=>{
+    showSound();
+    ui['loading-status'].textContent=copy[loadingKey];
+    if (!ui['fish-loss'].hidden && lastSpillLost>0) {
+      ui['fish-loss'].textContent=copy.fishLoss(lastSpillLost);
+    }
+    if (state==='paused' || state==='ended') renderPanel();
+    if (run.power>0) updateHud();
+  });
+
   function setState(next) {
     state=next;
     syncAudio();
@@ -174,11 +222,16 @@ async function launch() {
     ui.game.classList.toggle('is-restart-flight',restartFlight);
     const ended=next==='ended';
     ui.game.classList.toggle('is-ended',ended);
-    ui.hud.hidden=ended;
+    ui['lang-switch'].hidden=entering || next==='running';
     ui['panel-shell'].hidden=ready || (entering && !restartFlight) || next==='running';
     if (!restartFlight) {
       ui['result-stats'].hidden=!ended;
+      ui['result-score-line'].hidden=!ended;
       ui['result-hint'].hidden=!ended || run.result==='finish';
+      ui['back-home'].hidden=!ended;
+    }
+    if (ready) {
+      ui.start.disabled=contextLost || revealStart!==null;
     }
     if (entering) {
       ui.start.disabled=true;
@@ -193,24 +246,16 @@ async function launch() {
       return;
     }
     if (ready || entering) return;
-    const won=run.result==='finish';
-    if (next==='paused') {
-      ui.title.textContent='休息一下';
-      ui.message.textContent='貓咪在原地等你。';
-      ui['primary-label'].textContent='繼續跑';
-    } else {
+    renderPanel();
+    if (ended) {
       const distance = Math.min(FINISH,Math.floor(run.distance));
       const record = bestScore(distance);
-      ui.title.textContent=won?'抵達海角！':'再跑一次？';
-      const obstacle = reasons[run.result];
-      ui.message.textContent=won?'跑完海島路線了！':obstacle?.reason ?? '這次跑到這裡';
-      ui['hint-direction'].textContent=obstacle?.direction ?? '';
-      ui['hint-text'].textContent=obstacle?.hint ?? '';
-      ui['result-hint'].hidden=!obstacle;
+      const combinedScore = distance + run.fishCollected * 10;
       ui['result-distance'].textContent=distance;
       ui['result-fish'].textContent=run.fishCollected;
       ui['result-best'].textContent=record;
-      ui['primary-label'].textContent='重新出發';
+      ui['result-score'].textContent=combinedScore;
+      leaderboardUi.checkRun(distance, run.fishCollected);
       ui.panel.focus({preventScroll:true});
     }
   }
@@ -227,6 +272,7 @@ async function launch() {
     }
     if (sound && audio && audio.state!=='running') audio.resume().catch(()=>{});
     if (state !== 'paused') {
+      leaderboardUi.resetRun();
       run = newRun();
       view.reset();
       effects?.reset();
@@ -240,6 +286,25 @@ async function launch() {
     updateHud();
   }
   ui.start.addEventListener('click',primary);
+  function returnHome() {
+    if (contextLost || state!=='ended' || ui['panel-shell'].classList.contains('is-restarting')) return;
+    leaderboardUi.resetRun();
+    run = newRun();
+    view.reset();
+    effects?.reset();
+    lastSpillLost = 0;
+    now = 0;
+    readyAt = 0;
+    entryTime = 0;
+    takeoffAt = 0;
+    restartEntry = false;
+    gesture = null;
+    ui['back-home'].blur();
+    setState('ready');
+    updateHud();
+    ui.start.focus({preventScroll:true});
+  }
+  ui['back-home'].addEventListener('click',returnHome);
   ui.primary.addEventListener('click',async ()=>{
     if (state!=='ended' || effects?.reducedMotion) {
       primary();
@@ -248,6 +313,7 @@ async function launch() {
     const shell=ui['panel-shell'];
     if (contextLost || shell.classList.contains('is-restarting')) return;
     ui.primary.disabled=true;
+    ui['back-home'].disabled=true;
     shell.classList.add('is-restarting');
     const anticipation=ui['result-cat'].querySelector('.result-cat-head').getAnimations()
       .find(animation=>animation.animationName==='cat-restart-excited');
@@ -255,6 +321,7 @@ async function launch() {
     primary();
     shell.classList.remove('is-restarting');
     ui.primary.disabled=contextLost;
+    ui['back-home'].disabled=contextLost;
   });
   ui.pause.addEventListener('click',()=>setState('paused'));
   function updateLoopAvailability() {
@@ -272,19 +339,23 @@ async function launch() {
       contextLost=true;
       ui.start.disabled=true;
       ui.primary.disabled=true;
+      ui['back-home'].disabled=true;
       if (state==='running') setState('paused');
       updateLoopAvailability();
     });
     ui.scene.addEventListener('webglcontextrestored',()=>{
       contextLost=false;
       ui.start.disabled=state!=='ready' || revealStart!==null;
-      ui.primary.disabled=ui['panel-shell'].classList.contains('is-restarting');
+      const restarting=ui['panel-shell'].classList.contains('is-restarting');
+      ui.primary.disabled=restarting;
+      ui['back-home'].disabled=restarting;
       updateLoopAvailability();
     });
   }
 
   const directions={ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right',ArrowUp:'jump',w:'jump',' ':'jump',ArrowDown:'crouch',s:'crouch'};
   document.addEventListener('keydown',event=>{
+    if (leaderboardUi.isBlockingInput(event.target)) return;
     if (event.defaultPrevented || event.altKey || event.metaKey || event.ctrlKey || event.repeat || event.target.closest('button') && event.key===' ') return;
     if (event.key==='Escape' || event.key==='p') {
       if (state==='running') setState('paused');
@@ -319,7 +390,8 @@ async function launch() {
     playSound(type==='spill'?'crash':type);
     effects?.event(type,item,now,run,lost);
     if (type==='spill') {
-      ui['fish-loss'].textContent='掉了 '+lost+' 尾鮪魚';
+      lastSpillLost=lost;
+      ui['fish-loss'].textContent=getCopy().fishLoss(lost);
       ui['fish-loss'].hidden=false;
     }
     const vibration=HAPTIC_PATTERNS[type];
@@ -402,7 +474,8 @@ async function launch() {
   resize.observe(ui.game);
   setState('ready');
   updateLoading(progress.max,progress.max);
-  ui['loading-status'].textContent='準備就緒';
+  loadingKey='loadingReady';
+  ui['loading-status'].textContent=getCopy().loadingReady;
   ui.loading.inert=true;
   if (effects?.reducedMotion) {
     finishReveal();

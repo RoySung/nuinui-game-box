@@ -4,6 +4,12 @@ import {advance,courseSpeed,fishSpeedBonus,LANE_WIDTH,move,newRun,STEP} from '..
 import {course,FINISH} from '../src/coast-course.mjs';
 import {COAST_MILESTONE,CAPE_START,HARBOR_START,TRACK_WIDTH,terrainBlend,trackPose} from '../src/track.mjs';
 import {BOWL_RADIUS,LOOKOUT_HALF_LENGTH,LOOKOUT_HEIGHT,lookoutSurface} from '../src/lookout.mjs';
+import {
+  RUN_3D_MAX_DISTANCE,
+  RUN_3D_MAX_FISH,
+  RUN_3D_MAX_SCORE,
+  calculateRun3dScore,
+} from '../../../shared/leaderboard/validation.js';
 
 function runUntil(run, stop, actions = new Map()) {
   const events = [];
@@ -300,4 +306,11 @@ test('surfaces overlap through the full scenery transition windows',()=>{
       assert.ok(next[before]<blend[before] && next[after]>blend[after]);
     }
   }
+});
+
+test('shared leaderboard bounds match the course finish distance and tuna count',()=>{
+  const tunaCount=course.filter(item=>item.type==='tuna').length;
+  assert.equal(FINISH,RUN_3D_MAX_DISTANCE);
+  assert.equal(tunaCount,RUN_3D_MAX_FISH);
+  assert.equal(calculateRun3dScore(FINISH,tunaCount),RUN_3D_MAX_SCORE);
 });
