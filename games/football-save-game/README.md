@@ -63,7 +63,7 @@ VITE_FIREBASE_APP_ID=YOUR_APP_ID
 
 #### Enable Anonymous Auth & Deploy Firestore rules and indexes
 
-Follow the [Game Box Firestore deployment guide](../../README.md#firestore-排行榜部署) to enable Anonymous Auth and deploy the rules and indexes for all three games from the repository root.
+Follow the [Game Box Firestore deployment guide](../../README.md#deploying-the-firestore-leaderboards) to enable Anonymous Auth and deploy the rules and indexes for all three games from the repository root.
 
 Public leaderboard queries must specify a limit of 1 to 10 entries. A signed-in player can submit a 1–12 character name and an integer score between 1 and 100 to `leaderboard/{uid}` with a server timestamp. Updates require a strictly higher score. Demo mode (`?autoplay=true`) and custom-duration games (`?duration=...`) remain local-only.
 
